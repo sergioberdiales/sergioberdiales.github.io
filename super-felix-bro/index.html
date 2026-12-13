@@ -11,10 +11,45 @@
       content="Super Félix Bro, un pequeño homenaje jugable con destino a Cimavilla."
     />
     <title>Super Félix Bro</title>
-    <script type="module" crossorigin src="/super-felix-bro/assets/index-B7zn7VGv.js"></script>
-    <link rel="stylesheet" crossorigin href="/super-felix-bro/assets/index-92n8iPte.css">
+    <link rel="icon" href="data:," />
+    <style>
+      /* Keep the Phaser parent measurable while scripts and level assets load. */
+      body[data-loading] > :is(main, aside) {
+        visibility: hidden;
+        pointer-events: none;
+      }
+      .boot { display: none; }
+      body[data-loading] .boot {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 16px;
+        text-align: center;
+        background: radial-gradient(ellipse, #1a3e68, #081836);
+        color: #fff6cf;
+        font: 900 clamp(20px, 6vw, 36px) / 1 'Courier New', monospace;
+        text-shadow: 0 4px #07152a;
+      }
+      .boot b { color: #ffda44; }
+      .boot::after {
+        content: '';
+        margin: auto;
+        width: 56px;
+        height: 8px;
+        background: repeating-linear-gradient(to right, #66e4ed 0 8px, transparent 8px 12px);
+        animation: loading 1s steps(5) infinite alternate;
+      }
+      @keyframes loading { from { clip-path: inset(0 90% 0 0); } }
+      @media (prefers-reduced-motion: reduce) { .boot::after { animation: none; } }
+    </style>
+    <script type="module" crossorigin src="/super-felix-bro/assets/index-CXGxg_v8.js"></script>
+    <link rel="stylesheet" crossorigin href="/super-felix-bro/assets/index-DaE-WD9r.css">
   </head>
-  <body>
+  <body data-loading>
+    <div class="boot" role="status" aria-label="Cargando Super Félix Bro">
+      <div>SUPER <b>FÉLIX</b> BRO</div>
+    </div>
     <main class="page-shell">
       <header class="game-header">
         <div>
