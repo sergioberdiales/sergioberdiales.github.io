@@ -8,7 +8,7 @@
     />
     <meta
       name="description"
-      content="Super Félix Bro, un pequeño homenaje jugable con destino a Cimavilla."
+      content="Cuatro minijuegos de Super Félix Bro por Gijón. Elige el que quieras y juega con Félix."
     />
     <title>Super Félix Bro</title>
     <link rel="icon" href="data:," />
@@ -32,7 +32,8 @@
         text-shadow: 0 4px #07152a;
       }
       .boot b { color: #ffda44; }
-      .boot::after {
+      .boot a { color: #ffda44; font-size: 18px; padding: 10px; }
+      .boot[role="status"]::after {
         content: '';
         margin: auto;
         width: 56px;
@@ -43,8 +44,8 @@
       @keyframes loading { from { clip-path: inset(0 90% 0 0); } }
       @media (prefers-reduced-motion: reduce) { .boot::after { animation: none; } }
     </style>
-    <script type="module" crossorigin src="/super-felix-bro/assets/index-CXGxg_v8.js"></script>
-    <link rel="stylesheet" crossorigin href="/super-felix-bro/assets/index-DaE-WD9r.css">
+    <script type="module" crossorigin src="/super-felix-bro/assets/index-C7YBxaLK.js"></script>
+    <link rel="stylesheet" crossorigin href="/super-felix-bro/assets/index-BWt6z8rM.css">
   </head>
   <body data-loading>
     <div class="boot" role="status" aria-label="Cargando Super Félix Bro">
@@ -115,7 +116,8 @@
           <div class="pause-panel">
             <h2>PAUSA</h2>
             <button type="button" data-pause-continue>CONTINUAR</button>
-            <button type="button" data-pause-restart>REINICIAR NIVEL</button>
+            <button type="button" data-pause-restart>REINICIAR PARTIDA</button>
+            <a data-pause-menu>VOLVER AL MENÚ</a>
           </div>
         </section>
         <section class="touch-controls" aria-label="Controles táctiles">
