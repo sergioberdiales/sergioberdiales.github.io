@@ -3,6 +3,12 @@ const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const canvas=$('#vista'),stage=$('#scene'),views=all('nav button'),toggle=$('#arch');
 const modal=$('#comparison'),notes=$('#notes'),slider=$('#split'),pair=$('#pair');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),rad=Math.PI/180;
+if(new URL(location.href).searchParams.get('desde')==='colegio'){
+ const back=$('.bar a');
+ back.href='./?epoca=colegio';
+ back.setAttribute('aria-label','Volver al conjunto del colegio antes de 1932');
+ back.querySelector('span').textContent='Colegio'
+}
 const cameras=[
  // ojo xyz, rumbo, inclinación, focal relativa al alto, desplazamiento óptico
  [0,7.3,22.7,0,0,.91,0,.048],
