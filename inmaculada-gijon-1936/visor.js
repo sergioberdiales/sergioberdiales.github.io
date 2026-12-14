@@ -85,6 +85,7 @@ function select(i,now=false){
  $('#details').hidden=!s.text;
  $('#place').innerHTML=s.text?'<strong>'+s.title+'</strong><p>'+s.text+'</p>':'';
  labels.hidden=!!s.text;
+ $('#fromPatio').hidden=i!==2;
  hint.style.opacity=i===0?'1':'0';
  if(now||reduced){cam=target;tween=null}else tween={from:{...cam},to:target,time:performance.now(),duration:970};
  request();
@@ -200,6 +201,7 @@ $('#pins').hidden=true;resize();$('#compareBtn').disabled=true;
 try{
  render=await viewer(canvas,'./assets/Inmaculada-1936.glb');
  ready=true;$('#compareBtn').disabled=false;$('#pins').hidden=false;draw();$('#load').hidden=true;
+ if(location.hash==='#patio')select(2,true);
 }catch(e){console.error(e);$('#load').innerHTML='No se ha podido abrir el modelo. <button class="pill" onclick="location.reload()">Volver a intentar</button><a href="./assets/Inmaculada-1936.glb" download>Descargar el archivo 3D</a>'}
 // Cámara ajustada con correspondencias entre esquinas del edificio y la foto 13244.
 function historicalCamera(w,h){

@@ -2,7 +2,10 @@
 export async function viewer(canvas,url){
  const res=await fetch(url);
  if(!res.ok)throw Error(res.status);
- const buffer=await res.arrayBuffer(),header=new DataView(buffer);
+ const buffer=url.endsWith('.bin')
+  ? await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+  : await res.arrayBuffer();
+ const header=new DataView(buffer);
  if(header.getUint32(0,true)!==0x46546c67)throw Error('GLB no válido');
  const length=header.getUint32(12,true),offset=28+length;
  const obj=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,length)));
@@ -12,8 +15,9 @@ export async function viewer(canvas,url){
  const pos=get(att.POSITION,Float32Array),color=get(att.COLOR_0,Uint8Array),uv=get(att.TEXCOORD_0,Uint16Array),index=get(primitive.indices,Uint32Array);
  const file=new Blob([raw(obj.images[0].bufferView)],{type:'image/jpeg'});
  const texture=new Image();texture.src=URL.createObjectURL(file);await texture.decode();URL.revokeObjectURL(texture.src);
+ const limit=obj.extras?.archOffset??index.length;
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'low-power'});
- if(!gl)return cpu(canvas,pos,color,uv,index,texture);
+ if(!gl)return cpu(canvas,pos,color,uv,index,texture,limit);
  const setup=()=>{
   const program=gl.createProgram();
   function shader(type,src){
@@ -58,25 +62,33 @@ export async function viewer(canvas,url){
  let uniform=setup(),last;
  canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
  canvas.addEventListener('webglcontextrestored',()=>{uniform=setup();if(last)paint(...last)});
- function paint(m,w,h,moving){
-  last=[m,w,h,moving];
+ function paint(m,w,h,moving,arch=true){
+  last=[m,w,h,moving,arch];
   const dpr=Math.min(Math.max(1.25,devicePixelRatio),2.5,Math.sqrt(4200000/(w*h)));
   const W=Math.round(w*dpr),H=Math.round(h*dpr);
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(uniform,false,m);gl.drawElements(gl.TRIANGLES,index.length,gl.UNSIGNED_INT,0)
+  gl.uniformMatrix4fv(uniform,false,m);gl.drawElements(gl.TRIANGLES,arch?index.length:limit,gl.UNSIGNED_INT,0)
  }
  return paint;
 }
 // Rasterización alternativa para navegadores sin aceleración 3D.
-function cpu(canvas,pos,color,uv,idx,texture){
+function cpu(canvas,pos,color,uv,idx,texture,limit){
  const ctx=canvas.getContext('2d'),aux=document.createElement('canvas'),S=texture.width;
  aux.width=aux.height=S;const tx=aux.getContext('2d');tx.drawImage(texture,0,0);
  const src=new Uint32Array(tx.getImageData(0,0,S,S).data.buffer),rgb=new Uint32Array(color.buffer,color.byteOffset,color.length/4);
  aux.width=1;
- const N=pos.length/3,px=new Float32Array(N),py=new Float32Array(N),pz=new Float32Array(N),pw=new Float32Array(N),U=new Float32Array(N),V=new Float32Array(N);
+ const N=pos.length/3,px=new Float32Array(N+2),py=new Float32Array(N+2),pz=new Float32Array(N+2),pw=new Float32Array(N+2),U=new Float32Array(N+2),V=new Float32Array(N+2);
  let image,depth,pixels;
- return (m,w,h,moving)=>{
+ const poly=new Uint32Array(4);
+ // En las vistas interiores, recortar las caras que cruzan el plano de la cámara.
+ // Los dos vértices temporales se guardan al final de las tablas de proyección.
+ function cut(a,b,v){
+  const u=(8-pw[a])/(pw[b]-pw[a]);
+  for(const field of [px,py,pz,U,V])field[v]=field[a]+u*(field[b]-field[a]);
+  pw[v]=8;
+ }
+ return (m,w,h,moving,arch=true)=>{
   const d=Math.min(moving?1:2.2,Math.sqrt((moving?380000:2350000)/(w*h)));
   const W=Math.round(w*d),H=Math.round(h*d);
   if(canvas.width!==W||canvas.height!==H||!image){
@@ -84,29 +96,41 @@ function cpu(canvas,pos,color,uv,idx,texture){
   }
   pixels.fill(0);depth.fill(2);
   for(let i=0,k=0;i<N;i++,k+=3){
-   const x=pos[k],y=pos[k+1],z=pos[k+2],f=1/(m[3]*x+m[7]*y+m[11]*z+m[15]);
+   const x=pos[k],y=pos[k+1],z=pos[k+2],f=1/((m[3]*x+m[7]*y+m[11]*z+m[15])||1e-8);
    px[i]=W*.5*(1+f*(m[0]*x+m[4]*y+m[8]*z+m[12]));py[i]=H*.5*(1-f*(m[1]*x+m[5]*y+m[9]*z+m[13]));
    pz[i]=f*(m[2]*x+m[6]*y+m[10]*z+m[14]);pw[i]=f;U[i]=f*uv[2*i]*S/65535;V[i]=f*uv[2*i+1]*S/65535;
   }
-  for(let t=0;t<idx.length;t+=3){
+  for(let t=0;t<(arch?idx.length:limit);t+=3){
    const i=idx[t],j=idx[t+1],k=idx[t+2];
-   if(pw[i]<0||pw[j]<0||pw[k]<0)continue;
+   const okI=pw[i]>0&&pw[i]<=8,okJ=pw[j]>0&&pw[j]<=8,okK=pw[k]>0&&pw[k]<=8;
+   if(!okI&&!okJ&&!okK)continue;
+   if(okI&&okJ&&okK){triangle(i,j,k,i);continue}
+   let count=0,next=N;
+   for(let q=0;q<3;q++){
+    const a=idx[t+q],b=idx[t+(q+1)%3],inside=pw[a]>0&&pw[a]<=8;
+    if(inside)poly[count++]=a;
+    if(inside!==(pw[b]>0&&pw[b]<=8)){cut(a,b,next);poly[count++]=next++}
+   }
+   triangle(poly[0],poly[1],poly[2],i);
+   if(count===4)triangle(poly[0],poly[2],poly[3],i)
+  }
+  function triangle(i,j,k,base){
    const ax=px[i],ay=py[i],bx=px[j],by=py[j],cx=px[k],cy=py[k];
    const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(W-1,Math.floor(Math.max(ax,bx,cx)));
-   if(x1<x0)continue;
+   if(x1<x0)return;
    const y0=Math.max(0,Math.ceil(Math.min(ay,by,cy))),y1=Math.min(H-1,Math.floor(Math.max(ay,by,cy)));
-   if(y1<y0)continue;
+   if(y1<y0)return;
    const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);
-   if(Math.abs(det)<.01)continue;
+   if(Math.abs(det)<.01)return;
    const du=(by-cy)/det,dv=(cy-ay)/det,su=(cx-bx)/det,sv=(ax-cx)/det;
-   const flat=uv[2*i]===104&&uv[2*i+1]===104;
+   const flat=uv[2*base]===104&&uv[2*base+1]===104;
    for(let y=y0;y<=y1;y++){
     let a=(x0-cx)*du+(y-cy)*su,b=(x0-cx)*dv+(y-cy)*sv;
     for(let x=x0,r=y*W+x;x<=x1;x++,r++,a+=du,b+=dv){
      if(a<-.00001||b<-.00001||a+b>1.00001)continue;
      const c=1-a-b,z=a*pz[i]+b*pz[j]+c*pz[k];if(z>=depth[r]||z< -1)continue;
      depth[r]=z;
-     if(flat){pixels[r]=rgb[i];continue}
+     if(flat){pixels[r]=rgb[base];continue}
      const div=1/(a*pw[i]+b*pw[j]+c*pw[k]);
      pixels[r]=src[((a*V[i]+b*V[j]+c*V[k])*div|0)*S+((a*U[i]+b*U[j]+c*U[k])*div|0)];
     }

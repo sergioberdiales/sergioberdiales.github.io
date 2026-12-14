@@ -24,6 +24,14 @@
 <meta name="twitter:image:alt" content="Vista de la recreación en 3D del colegio de la Inmaculada de Gijón en agosto de 1936.">
 <link rel="preload" href="./assets/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./estilo.css">
+<style>
+#gardenLink,.gardenSmall{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;background:#354d3d;color:#fffef6;font:700 .93rem DM,Arial,sans-serif;pointer-events:auto;border-radius:30px;padding:12px 19px;margin-top:16px;box-shadow:0 3px 12px #24382720;text-shadow:none}
+#gardenLink:hover,.gardenSmall:hover{background:#203a2b}
+header.compact #gardenLink{visibility:hidden}
+.gardenSmall{margin-top:11px;font-size:.88rem;padding:10px 15px}
+@media(max-width:795px),(max-aspect-ratio:4/5){#gardenLink{margin-top:10px;padding:10px 14px;font-size:.87rem}#gardenLink svg{width:18px;height:18px}}
+@media(max-height:570px) and (orientation:landscape){#gardenLink{padding:8px 13px;font-size:.81rem;margin-top:5px}}
+</style>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -54,10 +62,11 @@
  <div class="eyebrow"><span></span>Gijón <i></i> Agosto de 1936</div>
  <h1>La Inmaculada</h1>
  <p id="subtitle">Ruinas del cuartel del Simancas</p>
+<a id="gardenLink" href="./patio.html"><svg aria-hidden="true"><use href="#patio"/></svg>Patio antes de 1932</a>
 </header>
 <div id="history"><button class="pill" id="compareBtn" aria-label="Comparar con la foto de la maqueta original" title="Comparar con la foto de la maqueta original"><svg><use href="#compare"/></svg><span>Comparar</span></button><button class="pill" id="about" aria-label="Historia y fuentes"><svg><use href="#book"/></svg><span>Historia y fuentes</span></button><button id="expand" class="circle" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#full"/></svg></button></div>
 <div id="load" role="status"><span></span>Preparando la maqueta</div>
-<div id="details" hidden><div id="place" aria-live="polite"></div><button title="Volver al conjunto" aria-label="Volver al conjunto" id="clear"><svg><use href="#cross"/></svg></button></div>
+<div id="details" hidden><div id="place" aria-live="polite"></div><a id="fromPatio" class="gardenSmall" hidden href="./patio.html">Ver el jardín antes de 1932</a><button title="Volver al conjunto" aria-label="Volver al conjunto" id="clear"><svg><use href="#cross"/></svg></button></div>
 <div id="tools">
 <a id="whatsapp" class="circle" href="https://wa.me/?text=Explora%20en%203D%20c%C3%B3mo%20qued%C3%B3%20el%20colegio%20tras%20los%20combates%20de%20agosto%20de%201936.%0A%0Ahttps%3A%2F%2Fsergioberdiales.github.io%2Finmaculada-gijon-1936%2F" target="_blank" rel="noopener noreferrer" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.6 10.6 7.8-4.2M7.6 13.4l7.8 4.2"/></svg></a>
 <button id="labels" aria-label="Ocultar puntos de interés" title="Ocultar puntos de interés" aria-pressed="true" class="circle"><svg><use href="#marks"/></svg></button>
@@ -120,5 +129,5 @@
 </div>
 <div class="compareFoot"><p>Archivo Padre Patac, n.º 13244<br><small>Encuadre aproximado · M. Andrés Eguiburu, fig. 3</small></p><button id="matchView" class="pill"><svg><use href="#home"/></svg>Explorar en 3D</button></div>
 </dialog>
-<script type="module" src="./visor.js"></script>
+<script type="module" src="./visor.js?v=patio1"></script>
 </body></html>
