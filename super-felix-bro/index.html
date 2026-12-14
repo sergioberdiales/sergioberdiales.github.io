@@ -44,8 +44,8 @@
       @keyframes loading { from { clip-path: inset(0 90% 0 0); } }
       @media (prefers-reduced-motion: reduce) { .boot::after { animation: none; } }
     </style>
-    <script type="module" crossorigin src="/super-felix-bro/assets/index-C7YBxaLK.js"></script>
-    <link rel="stylesheet" crossorigin href="/super-felix-bro/assets/index-BWt6z8rM.css">
+    <script type="module" crossorigin src="/super-felix-bro/assets/index-BsXIQokb.js"></script>
+    <link rel="stylesheet" crossorigin href="/super-felix-bro/assets/index-m0jUmcHh.css">
   </head>
   <body data-loading>
     <div class="boot" role="status" aria-label="Cargando Super Félix Bro">
@@ -121,40 +121,10 @@
           </div>
         </section>
         <section class="touch-controls" aria-label="Controles táctiles">
-          <div class="touch-controls__directions">
-            <button
-              class="touch-button touch-button--direction touch-button--up"
-              type="button"
-              data-touch-control="up"
-              aria-label="Mover hacia arriba"
-            >
-              ↑
-            </button>
-            <button
-              class="touch-button touch-button--direction touch-button--left"
-              type="button"
-              data-touch-control="left"
-              aria-label="Mover a la izquierda"
-            >
-              ←
-            </button>
-            <button
-              class="touch-button touch-button--direction touch-button--down"
-              type="button"
-              data-touch-control="down"
-              aria-label="Mover hacia abajo"
-            >
-              ↓
-            </button>
-            <button
-              class="touch-button touch-button--direction touch-button--right"
-              type="button"
-              data-touch-control="right"
-              aria-label="Mover a la derecha"
-            >
-              →
-            </button>
+          <div class="touch-pad" role="group" aria-label="Palanca de movimiento horizontal">
+            <div class="touch-stick"><i></i></div>
           </div>
+          <div class="touch-hint">Toca un destino o usa la palanca</div>
           <div class="touch-controls__actions">
             <button
               class="touch-button touch-button--throw"
@@ -180,8 +150,5 @@
         Consejo: pisa bichos y cangrejos; esquiva oricios y regalos de gaviota.
       </p>
     </main>
-    <aside class="orientation-hint" aria-live="polite">
-      Gira el móvil para jugar en apaisado
-    </aside>
   </body>
 </html>
