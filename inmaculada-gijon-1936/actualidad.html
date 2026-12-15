@@ -29,15 +29,23 @@
 #today,#school,#vista{transition:opacity .62s ease}
 #viewer.restored #school{opacity:1}
 #viewer.restored #vista{opacity:0}
-#epochRow{display:flex;align-items:center;gap:9px;margin-top:16px;pointer-events:auto;width:max-content;text-shadow:none}
-#epoch,#gardenLink,.gardenSmall{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#354d3d;color:#fffef6;font:700 .93rem DM,Arial,sans-serif;pointer-events:auto;border-radius:30px;padding:12px 17px;box-shadow:0 3px 12px #24382720;text-shadow:none;min-height:44px}
-#gardenLink{background:#fffcf5f2;color:#354d3d;border:var(--edge);padding:10px 14px}
-.restored #epoch{background:#874329}
-#epoch:hover,.gardenSmall:hover{background:#203a2b}
+#epochRow{display:flex;align-items:center;gap:10px;margin-top:16px;pointer-events:auto;width:max-content;text-shadow:none}
+#epochs,#gardenLink{display:inline-flex;align-items:center;background:#fffef9f5;border:var(--edge);border-radius:32px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+#epochs{padding:4px;gap:2px}
+#epochs button,#gardenLink,.gardenSmall{font:700 .93rem DM,Arial,sans-serif;pointer-events:auto;text-decoration:none;text-shadow:none;white-space:nowrap;justify-content:center}
+#epochs button{min-height:40px;padding:0 18px;font-variant-numeric:tabular-nums;border-radius:26px;position:relative;color:#43463e}
+#epochs button:hover{background:#eeeae1}
+#epochs button[aria-pressed=true]{color:#fffef9;background:var(--accent);box-shadow:0 2px 6px #382a181a;cursor:default}
+#epochs [data-era="1"]{--accent:#354d3d}
+#epochs [data-era="0"]{--accent:#914425}
+#epochs [data-era="2"]{--accent:#225852}
+#epochs button:disabled{cursor:progress;opacity:1}
+#epochs button[aria-busy=true]::before{content:"";position:absolute;bottom:3px;left:25%;width:50%;height:2px;background:var(--accent);border-radius:3px;animation:wait .8s ease-in-out infinite alternate}
+@keyframes wait{from{transform:scaleX(.25);opacity:.5}to{transform:scaleX(1);opacity:1}}
+#gardenLink{color:#354d3d;gap:7px;min-height:44px;padding:0 14px}
 #gardenLink:hover{background:white}
-#epoch:disabled{cursor:progress}
-#epoch[aria-busy=true] svg{animation:wait 1.4s linear infinite}
-@keyframes wait{to{transform:rotate(360deg)}}
+.gardenSmall{display:inline-flex;align-items:center;background:#354d3d;color:#fffef6;border-radius:30px;min-height:44px;box-shadow:0 3px 12px #24382720}
+.gardenSmall:hover{background:#203a2b}
 #viewer header.compact{opacity:1}
 header.compact>:not(#epochRow),header.compact #gardenLink{display:none}
 header.compact #epochRow{margin-top:0}
@@ -58,42 +66,45 @@ header.compact #epochRow{margin-top:0}
 #comparison:not(.epochs) #epochTwin{display:none}
 @media(max-width:1050px),(max-aspect-ratio:4/5){
  #epochRow{margin-top:10px;gap:7px}
- #epoch,#gardenLink{min-height:40px;padding:9px 13px;font-size:.86rem;gap:6px}
- #epochRow svg{width:18px;height:18px}
-}
-@media(max-width:500px){
- #epochRow{gap:6px}#epoch,#gardenLink{font-size:clamp(12px,3.54vw,14px);padding:9px 11px}
- header.compact #epoch{font-size:clamp(11px,3.45vw,14px)}
-}
-@media(max-width:373px){#epoch svg{display:none}header{left:12px}.eyebrow{letter-spacing:.07em}}
-@media(max-height:570px) and (orientation:landscape){#epochRow{margin-top:5px}#epoch,#gardenLink{padding:8px 13px;min-height:36px;font-size:.81rem}}
-@media(prefers-reduced-motion:reduce){#today,#school,#vista{transition:none}#epoch[aria-busy=true] svg{animation:none}}
-#viewer.present #today{opacity:1}
-#viewer.present #vista{opacity:0}
-#present,#changePair{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#fffdf6f5;color:#244e4c;border:var(--edge);font:700 .93rem DM,Arial,sans-serif;pointer-events:auto;border-radius:30px;padding:10px 15px;box-shadow:0 3px 12px #24382720}
-#present:hover,#changePair:hover{background:#e8f1ed}
-#present[aria-busy=true] svg{animation:wait 1.4s linear infinite}
-#changePair[aria-busy=true]{opacity:.55}
-#present:disabled{cursor:progress}
-.present #present{color:#88442d}
-.present .eyebrow{color:#265c56}
-#epochRow small{display:none;font:inherit}
-#comparison.epochs:has(#changePair:not([hidden])) .compareFoot{flex-direction:row;justify-content:flex-end}
-#comparison.epochs #changePair{min-height:41px;white-space:nowrap;margin-right:auto}
-@media(max-width:1050px),(max-aspect-ratio:4/5){
- #present{min-height:40px;padding:9px 13px;font-size:.86rem;gap:6px}
+ #epochs button{font-size:.87rem;min-height:36px;padding:0 14px}
+ #gardenLink{min-height:40px;padding:0 12px;font-size:.86rem}
+ #gardenLink svg{width:18px;height:18px}
 }
 @media(max-width:570px){
- #present{font-size:clamp(12px,3.54vw,14px);padding:9px 11px}
- header.compact #epochRow span,.restored #epochRow span{display:none}
- header.compact #epochRow small,.restored #epochRow small{display:inline}
- header.compact #epochRow svg,.restored #epochRow svg{display:none}
- header.compact #epochRow button,.restored #epochRow button,#gardenLink{font-size:clamp(11px,3.4vw,14px);padding:8px 10px}
+ #epochs{padding:3px;gap:1px}
+ #epochs button{font-size:clamp(13px,3.55vw,14px);padding:0 clamp(9px,2.9vw,14px)}
+ #gardenLink{padding:0 11px;font-size:.81rem;gap:5px}
+ #epochRow{gap:6px}
+ header.compact #epochs button{font-size:13px;padding:0 9px}
+ header.compact{top:calc(env(safe-area-inset-top) + 17px)}
+}
+@media(max-width:373px){
+ header{left:12px}.eyebrow{letter-spacing:.07em}
+ #gardenLink svg{display:none}
+ #gardenLink{padding:0 9px}
+}
+@media(max-width:325px){#epochs button,header.compact #epochs button{padding:0 8px}}
+@media(max-height:570px) and (orientation:landscape){
+ #epochRow{margin-top:5px}
+ #epochs button{min-height:32px;padding:0 12px;font-size:.83rem}
+ #gardenLink{min-height:36px;font-size:.81rem}
+}
+@media(prefers-reduced-motion:reduce){
+ #today,#school,#vista{transition:none}
+ #epochs button[aria-busy=true]::before{animation:none}
+}
+#viewer.present #today{opacity:1}
+#viewer.present #vista{opacity:0}
+#changePair{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#fffdf6f5;color:#244e4c;border:var(--edge);font:700 .93rem DM,Arial,sans-serif;pointer-events:auto;border-radius:30px;padding:10px 15px;box-shadow:0 3px 12px #24382720}
+#changePair:hover{background:#e8f1ed}
+#changePair[aria-busy=true]{opacity:.55}
+.present .eyebrow{color:#265c56}
+#comparison.epochs:has(#changePair:not([hidden])) .compareFoot{flex-direction:row;justify-content:flex-end}
+#comparison.epochs #changePair{min-height:41px;white-space:nowrap;margin-right:auto}
+@media(max-width:570px){
  #comparison.epochs #matchView,#comparison.epochs #changePair{padding:7px 12px;min-width:0;font-size:clamp(12px,3.48vw,14px)}
 }
-@media(max-width:374px){#present svg,#matchView svg{display:none}#epochRow{gap:4px}#epochRow button,#gardenLink{padding:8px}}
-@media(max-height:570px) and (orientation:landscape){#present{padding:8px 13px;min-height:36px;font-size:.81rem}}
-@media(prefers-reduced-motion:reduce){#present[aria-busy=true] svg{animation:none}}
+@media(max-width:374px){#matchView svg{display:none}}
 #accessViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
 #accessViews button{background:#e5ebe3;color:#254937;min-height:37px;border-radius:20px;font-size:.86rem;font-weight:700;line-height:1.04;padding:6px 10px}
 #accessViews button:hover,#accessViews button:focus-visible{color:white;background:#354d3d}
@@ -144,9 +155,12 @@ header.compact #epochRow{margin-top:0}
  <h1>La Inmaculada</h1>
  <p id="subtitle">El colegio hoy · Recreación en 3D</p>
 <div id="epochRow">
-<button id="epoch" disabled><svg aria-hidden="true"><use href="#home"/></svg><span>Antes de 1932</span><small>Antes de 1932</small></button>
-<button id="present" disabled><svg aria-hidden="true"><use href="#todayIcon"/></svg><span>Ruinas de 1936</span><small>1936</small></button>
-<a id="gardenLink" href="./patio.html?v=conjunto2"><svg aria-hidden="true"><use href="#patio"/></svg>Ver jardín</a></div>
+<div id="epochs" role="group" aria-label="Época del colegio">
+ <button type="button" data-era="1" aria-pressed="false" disabled>1932</button>
+ <button type="button" data-era="0" aria-pressed="false" disabled>1936</button>
+ <button type="button" data-era="2" aria-pressed="true" disabled>Actualidad</button>
+</div>
+<a id="gardenLink" hidden href="./patio.html?v=conjunto2"><svg aria-hidden="true"><use href="#patio"/></svg>Jardín</a></div>
 </header>
 <div id="history"><button class="pill" id="compareBtn" aria-label="Comparar con la foto de la maqueta original" title="Comparar con la foto de la maqueta original"><svg><use href="#compare"/></svg><span>Comparar</span></button><button class="pill" id="about" aria-label="Historia y fuentes"><svg><use href="#book"/></svg><span>Historia y fuentes</span></button><button id="expand" class="circle" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#full"/></svg></button></div>
 <div id="load" role="status"><span></span>Preparando la maqueta</div>
@@ -180,7 +194,7 @@ header.compact #epochRow{margin-top:0}
 <p class="intro">El 20 de julio de 1936, la guarnición del Simancas se sumó al golpe de Estado contra la Segunda República. El 21 de agosto, las milicias obreras, con el apoyo de fuerzas leales al Gobierno republicano, recuperaron el cuartel. Los combates y el posterior incendio dejaron en ruinas el colegio de la Inmaculada, que permaneció en ese estado hasta después de finalizar la Guerra Civil. Esta recreación en 3D, elaborada a partir de la maqueta realizada en 1943 por Eusebio García Morales y de fotografías de la época, permite explorar el aspecto que presentaba el colegio antes de su reconstrucción.</p>
 <h3>El colegio antes de 1932</h3>
 <p>Desde la verja de la entrada, los caminos del jardín llevaban a la puerta del colegio. A la izquierda se alzaba la capilla neogótica. Al otro lado del edificio se extendían los patios de recreo, el frontón y la huerta.</p>
-<p>La vista «Reconstruir el colegio» reúne detalles de fotografías de distintas fechas y de las postales de la Colección Vinck. Sigue la planta de la maqueta de 1936 para poder comparar ambos conjuntos. Las cubiertas, los colores, la vegetación y las dependencias menos visibles son aproximaciones. El modelo no representa un año concreto.</p>
+<p>La vista «1932» reúne detalles de fotografías de distintas fechas y de las postales de la Colección Vinck. Sigue la planta de la maqueta de 1936 para poder comparar ambos conjuntos. Las cubiertas, los colores, la vegetación y las dependencias menos visibles son aproximaciones. El modelo no representa un año concreto.</p>
 <h3>El colegio y el cuartel</h3>
 <p>En 1932, tras la disolución de la Compañía de Jesús en España, el Instituto Jovellanos se trasladó al colegio. Durante varios años compartió el recinto con el cuartel del Simancas.</p>
 <p>Los combates dejaron el colegio en ruinas. En el incendio del 21 de agosto se perdieron la biblioteca del Instituto, los manuscritos de Jovellanos y la colección de dibujos.</p>
@@ -229,5 +243,5 @@ header.compact #epochRow{margin-top:0}
 </div>
 <div class="compareFoot"><p>Archivo Padre Patac, n.º 13244<br><small>Encuadre aproximado · M. Andrés Eguiburu, fig. 3</small></p><button id="changePair" hidden>Ver 1936</button><button id="matchView" class="pill"><svg><use href="#home"/></svg>Explorar en 3D</button></div>
 </dialog>
-<script type="module" src="./visor.js?v=acceso2"></script>
+<script type="module" src="./visor.js?v=epocas3"></script>
 </body></html>

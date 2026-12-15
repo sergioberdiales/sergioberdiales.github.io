@@ -221,7 +221,7 @@ $('#expand').onclick=async()=>{try{if(document.fullscreenElement)await document.
 document.onfullscreenchange=()=>{let b=$('#expand'),on=!!document.fullscreenElement;b.title=on?'Salir de pantalla completa':'Pantalla completa';b.setAttribute('aria-label',b.title);b.querySelector('use').setAttribute('href',on?'#restore':'#full')};
 window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto();request()});
-const school=$('#school'),epoch=$('#epoch'),period=$('#period'),errorBox=$('#epochError');
+const school=$('#school'),period=$('#period'),errorBox=$('#epochError');
 const originalMessage=$('#whatsapp').href,originalLabel=canvas.getAttribute('aria-label');
 const metaURL=$('link[rel="canonical"]');
 const canonical=metaURL.dataset.root||metaURL.href;
@@ -240,7 +240,7 @@ const eras=[
 ];
 const requested=new URL(location.href).searchParams.get('epoca')??(metaURL.dataset.root?'actualidad':'');
 const initial=Math.max(0,eras.findIndex(e=>e.key===requested));
-const present=$('#present');
+const epochButtons=$$('#epochs button');
 const historic=sites.map(s=>({...s}));
 const views={
  entrada:{label:'Entrada',title:'La entrada',a:-32.54,e:6.42,target:[-15.06,14.615,51.58],mark:[4.9,5.63,41],text:'Entre las dos escalinatas, la rampa sube desde el aparcamiento hasta las puertas.'},
@@ -277,12 +277,7 @@ function updateEpoch(){
  period.textContent=era.label;
  document.title=now?'La Inmaculada de Gijón hoy · Maqueta 3D':before?'La Inmaculada antes de 1932 · Gijón en 3D':'La Inmaculada de Gijón en 1936 · Maqueta 3D interactiva';
  $('#subtitle').textContent=era.subtitle;
- $('#epoch use').setAttribute('href',before?'#restore':'#home');
- $('#epoch span').textContent=before?'Ver ruinas de 1936':now?'Antes de 1932':'Reconstruir el colegio';
- $('#epoch small').textContent=before?'1936':'Antes de 1932';
- $('#present span').textContent=now?'Ruinas de 1936':'Actualidad';
- $('#present small').textContent=now?'1936':'Actualidad';
- $('#present use').setAttribute('href',now?'#restore':'#todayIcon');
+ for(const b of epochButtons)b.setAttribute('aria-pressed',String(Number(b.dataset.era)===active));
  $('#gardenLink').setAttribute('aria-label','Ver jardín interior antes de 1932');
  $('#gardenLink').hidden=!before;
  $('#fromPatio').textContent=before?'Entrar en el jardín':'Ver el jardín antes de 1932';
@@ -324,7 +319,7 @@ function updateEpoch(){
 }
 function busy(value,button){
  loading=value;
- for(const b of [epoch,present,$('#compareBtn'),$('#changePair')]){
+ for(const b of [...epochButtons,$('#compareBtn'),$('#changePair')]){
   b.disabled=value;b.setAttribute('aria-busy',String(value&&button===b));
  }
  if(value)errorBox.hidden=true;
@@ -346,8 +341,7 @@ async function switchEpoch(i,button){
  }catch(e){failure(e)}
  finally{busy(false);request()}
 }
-epoch.onclick=()=>switchEpoch(active===1?0:1,epoch);
-present.onclick=()=>switchEpoch(active===2?0:2,present);
+for(const b of epochButtons)b.onclick=()=>switchEpoch(Number(b.dataset.era),b);
 
 $('#pins').hidden=true;resize();busy(true);
 active=initial;updateEpoch();
