@@ -13,7 +13,7 @@ const sites=[
  {title:'El frontón',a:-145,e:30,target:[4,3,-78],size:91,mark:[-.9,7.6,-77],text:'El muro dividía el espacio de recreo. Al otro lado de la pista se extendía la galería porticada que aparece en las fotos del colegio.'},
  {title:'Planta',a:0,e:90,target:[25,0,-10],size:245}
 ];
-let W,H,mobile,render,frame=0,last=0,mode=0,auto=false,marks=true,tween=null,ready=false,drag=false;
+let W,H,mobile,frame=0,last=0,mode=0,auto=false,marks=true,tween=null,ready=false,drag=false;
 let cam={};
 const hotspot=sites.slice(1,4).map((s,i)=>{
  const b=document.createElement('button');b.className='pin';b.setAttribute('aria-label','Ver '+s.title.toLowerCase());
@@ -73,8 +73,8 @@ function preset(i){
   }
   return c;
  }
- if(tall){s=(i===3?63:44)/ratio;cy=.09}
- if(i===2){e=tall?48:41}
+ if(tall){s=(i===3?(active===2?99:63):44)/ratio;cy=.09}
+ if(i===2&&active!==2){e=tall?48:41}
  if(short){s*=.93;cy=0}
  return {a,e,x,y,z,cx,cy,s,pers}
 }
@@ -107,7 +107,7 @@ function draw(){
  $('header').classList.toggle('compact',busy);
  if(auto||drag||!overview)hint.style.opacity=0;
 
- (restored?rebuild:render)(m,W,H,!!tween||auto||pointers.size>0);
+ eras[active].paint(m,W,H,!!tween||auto||pointers.size>0);
  const show=(mode===0||mode===4)&&marks&&!tween&&!auto;
  const collisions=[];
  hotspot.forEach((b,j)=>{
@@ -199,8 +199,9 @@ window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAuto();request()});
 const school=$('#school'),epoch=$('#epoch'),period=$('#period'),errorBox=$('#epochError');
 const originalMessage=$('#whatsapp').href,originalLabel=canvas.getAttribute('aria-label');
-const canonical=$('link[rel="canonical"]').href;
-const startRestored=new URL(location.href).searchParams.get('epoca')==='colegio';
+const metaURL=$('link[rel="canonical"]');
+const canonical=metaURL.dataset.root||metaURL.href;
+const todayURL=new URL('actualidad.html',canonical.replace(/agosto-de-1936\/$/,'')).href;
 const gardenURL=$('#gardenLink').href;
 const periodTexts=[
  '',
@@ -208,68 +209,108 @@ const periodTexts=[
  'La torre del reloj se alzaba sobre las galerías. Desde los arcos se veía el monumento a la Inmaculada entre las palmeras.',
  'Las galerías cubiertas rodeaban la pista. Más allá de los tejados se distinguen la huerta y la torre metálica.'
 ];
-let restored=false,rebuild=null,loading=false;
-const originalTexts=sites.map(s=>s.text);
-const urlFor=(before)=>{
- const u=new URL(canonical);
- if(before)u.searchParams.set('epoca','colegio');
- return u.href
-};
+const eras=[
+ {key:'',label:'Agosto de 1936',subtitle:'Ruinas del cuartel del Simancas',file:'Inmaculada-1936.glb',canvas},
+ {key:'colegio',label:'Antes de 1932',subtitle:'Recreación del colegio antes de la guerra',file:'conjunto.bin',canvas:school},
+ {key:'actualidad',label:'Actualidad',subtitle:'El colegio hoy · Recreación en 3D',file:'actual.bin',canvas:$('#today')}
+];
+const requested=new URL(location.href).searchParams.get('epoca')??(metaURL.dataset.root?'actualidad':'');
+const initial=Math.max(0,eras.findIndex(e=>e.key===requested));
+const present=$('#present');
+const historic=sites.map(s=>({...s}));
+const modern=[
+ historic[0],
+ {title:'La iglesia actual',a:-25,e:17,target:[-16,10.8,37],size:51,mark:[-18,21.4,40.5],text:'La escalinata conduce a tres puertas rojas. Sobre ellas se alza un frontón triangular donde antes se recortaba la fachada neogótica.'},
+ {title:'El jardín interior',a:164,e:48,target:[2,11,8],size:75,mark:[1.2,25,23],text:'La torre octogonal sigue marcando el eje del patio. Entre la palmera y el monumento se abren los caminos del jardín.'},
+ {title:'El campo de fútbol',a:128,e:43,target:[34,2,-69.5],size:136,mark:[34,1,-69.5],text:'El césped ocupa buena parte del antiguo patio de recreo. A un lado quedan las pistas azules y al fondo se ven las cubiertas de los pabellones.'},
+ historic[4]
+];
+let active=0,loading=false;
 function updateEpoch(){
- stage.classList.toggle('restored',restored);
- period.textContent=restored?'Antes de 1932':'Agosto de 1936';
- document.title=restored?'La Inmaculada antes de 1932 · Gijón en 3D':'La Inmaculada de Gijón en 1936 · Maqueta 3D interactiva';
- $('#subtitle').textContent=restored?'Recreación del colegio antes de la guerra':'Ruinas del cuartel del Simancas';
- $('#epoch use').setAttribute('href',restored?'#restore':'#home');
- $('#epoch span').textContent=restored?'Ver ruinas de 1936':'Reconstruir el colegio';
+ const now=active===2,before=active===1,era=eras[active];
+ stage.classList.toggle('restored',before);
+ stage.classList.toggle('present',now);
+ period.textContent=era.label;
+ document.title=now?'La Inmaculada de Gijón hoy · Maqueta 3D':before?'La Inmaculada antes de 1932 · Gijón en 3D':'La Inmaculada de Gijón en 1936 · Maqueta 3D interactiva';
+ $('#subtitle').textContent=era.subtitle;
+ $('#epoch use').setAttribute('href',before?'#restore':'#home');
+ $('#epoch span').textContent=before?'Ver ruinas de 1936':now?'Antes de 1932':'Reconstruir el colegio';
+ $('#epoch small').textContent=before?'1936':'Antes de 1932';
+ $('#present span').textContent=now?'Ruinas de 1936':'Actualidad';
+ $('#present small').textContent=now?'1936':'Actualidad';
+ $('#present use').setAttribute('href',now?'#restore':'#todayIcon');
  $('#gardenLink').setAttribute('aria-label','Ver jardín interior antes de 1932');
- $('#fromPatio').textContent=restored?'Entrar en el jardín':'Ver el jardín antes de 1932';
+ $('#gardenLink').hidden=!before;
+ $('#fromPatio').textContent=before?'Entrar en el jardín':'Ver el jardín antes de 1932';
  const g=new URL(gardenURL);
- if(restored)g.searchParams.set('desde','colegio');
+ if(before)g.searchParams.set('desde','colegio');
  $('#fromPatio').href=$('#gardenLink').href=g.href;
- canvas.setAttribute('aria-label',(restored?'Antes de 1932. ':'Agosto de 1936. ')+originalLabel);
- for(let i=1;i<=3;i++)sites[i].text=restored?periodTexts[i]:originalTexts[i];
- if(sites[mode].text)$('#place p').textContent=sites[mode].text;
- const link=new URL(location.href);
- if(restored)link.searchParams.set('epoca','colegio');else link.searchParams.delete('epoca');
+ canvas.setAttribute('aria-label',era.label+'. '+originalLabel);
+ for(let i=1;i<=3;i++){
+  const s=sites[i]={...(now?modern:historic)[i]};
+  if(before)s.text=periodTexts[i];
+  const b=hotspot[i-1];
+  b.setAttribute('aria-label','Ver '+s.title.toLowerCase());
+  b.querySelector('span').textContent=s.title;
+ }
+ for(const [i,name] of [[1,now?'Iglesia':'Capilla'],[3,now?'Campo':'Frontón']]){
+  const b=$('[data-view="'+i+'"]');
+  b.lastChild.textContent=name;
+  if(i===3)b.querySelector('use').setAttribute('href',now?'#field':'#muro');
+ }
+ if(sites[mode].text){
+  $('#place strong').textContent=sites[mode].title;
+  $('#place p').textContent=sites[mode].text;
+ }
+ const link=new URL(location.href),share=new URL(now?todayURL:canonical);
+ if(before)share.searchParams.set('epoca','colegio');
+ if(link.origin===share.origin){
+  link.pathname=share.pathname;
+  link.searchParams.delete('epoca');
+  if(before)link.searchParams.set('epoca',era.key);
+ }else if(active)link.searchParams.set('epoca',era.key);
+ else link.searchParams.set('epoca','');
  if(link.href!==location.href)history.replaceState(history.state,'',link);
- $('#whatsapp').href=restored?'https://wa.me/?text='+encodeURIComponent('Explora en 3D el colegio de la Inmaculada de Gijón antes de la guerra.\n\n'+urlFor(true)):originalMessage;
- const label=restored?'Comparar el colegio con las ruinas de 1936':'Comparar con la foto de la maqueta original';
+ const msg=now?'Explora en 3D cómo es hoy el colegio de la Inmaculada de Gijón.':'Explora en 3D el colegio de la Inmaculada de Gijón antes de la guerra.';
+ $('#whatsapp').href=active?'https://wa.me/?text='+encodeURIComponent(msg+'\n\n'+share.href):originalMessage;
+ const label=now?'Comparar el colegio actual con las dos épocas anteriores':before?'Comparar el colegio con las ruinas de 1936':'Comparar con la foto de la maqueta original';
  $('#compareBtn').setAttribute('aria-label',label);$('#compareBtn').title=label;
 }
-function busy(value){
- loading=value;epoch.disabled=value;epoch.setAttribute('aria-busy',value);
- $('#compareBtn').disabled=value;
- if(value){errorBox.hidden=true;$('#epoch span').textContent=restored?'Cargando ruinas…':'Reconstruyendo…'}
+function busy(value,button){
+ loading=value;
+ for(const b of [epoch,present,$('#compareBtn'),$('#changePair')]){
+  b.disabled=value;b.setAttribute('aria-busy',String(value&&button===b));
+ }
+ if(value)errorBox.hidden=true;
 }
-async function loadModel(before){
- if(before)rebuild??=await viewer(school,new URL('assets/conjunto.bin',import.meta.url).href);
- else render??=await viewer(canvas,new URL('assets/Inmaculada-1936.glb',import.meta.url).href)
+async function loadModel(i){
+ const e=eras[i];
+ e.paint??=await viewer(e.canvas,new URL('assets/'+e.file,import.meta.url).href);
 }
 function failure(e){
  console.error(e);errorBox.textContent='No se ha podido cargar la vista. Pulsa de nuevo para reintentar.';
  errorBox.hidden=false;setTimeout(()=>errorBox.hidden=true,5500)
 }
-async function switchEpoch(before){
- if(loading)return;
- stopAuto();tween=null;busy(true);
+async function switchEpoch(i,button){
+ if(loading||i===active)return;
+ stopAuto();tween=null;busy(true,button);
  try{
-  await loadModel(before);
-  restored=before;
-  draw()
+  await loadModel(i);
+  active=i;updateEpoch();draw();
  }catch(e){failure(e)}
- finally{busy(false);updateEpoch();request()}
+ finally{busy(false);request()}
 }
-epoch.onclick=()=>switchEpoch(!restored);
+epoch.onclick=()=>switchEpoch(active===1?0:1,epoch);
+present.onclick=()=>switchEpoch(active===2?0:2,present);
 
 $('#pins').hidden=true;resize();busy(true);
-if(!startRestored)$('#epoch span').textContent='Reconstruir el colegio';
+active=initial;updateEpoch();
 try{
- try{await loadModel(startRestored);restored=startRestored}
- catch(e){if(!startRestored)throw e;failure(e);await loadModel(false)}
+ try{await loadModel(initial)}
+ catch(e){if(!initial)throw e;failure(e);active=0;await loadModel(0);updateEpoch()}
  ready=true;busy(false);$('#pins').hidden=false;$('#load').hidden=true;
  if(location.hash==='#patio')select(2,true);
- updateEpoch();draw()
+ draw()
 }catch(e){console.error(e);$('#load').innerHTML='No se ha podido abrir el modelo. <button class="pill" onclick="location.reload()">Volver a intentar</button>'}
 // Cámara ajustada con correspondencias entre esquinas del edificio y la foto 13244.
 function historicalCamera(w,h){
@@ -283,23 +324,31 @@ function updateSplit(){
 }
 split.oninput=updateSplit;
 const photoFoot=$('.compareFoot p').innerHTML;
-let comparingModels=false;
-async function compare(models=false){
+let comparingModels=false,reference=1;
+async function compare(models=false,left=1){
  if(!ready||loading)return;
- if(!render){
-  busy(true);$('#epoch span').textContent='Cargando ruinas…';
-  try{await loadModel(false)}catch(e){failure(e);return}finally{busy(false);updateEpoch()}
- }
+ const right=models&&active===2?2:0;
+ const toggling=comparison.open;
+ busy(true,toggling?$('#changePair'):$('#compareBtn'));
+ try{
+  if(models)await loadModel(left);
+  await loadModel(right);
+ }catch(e){if(toggling)comparison.close();failure(e);return}finally{busy(false)}
+ if(toggling&&!comparison.open)return;
+ reference=left;
  comparingModels=models;
  comparison.classList.toggle('epochs',models);
- $('#comparisonTitle').textContent=models?'El colegio y las ruinas':'La maqueta original';
+ $('#comparisonTitle').textContent=right===2?'El colegio antes y ahora':models?'El colegio y las ruinas':'La maqueta original';
  $('.compareHelp').textContent=models?'Desliza la línea para comparar las dos épocas.':'Desliza la línea para comparar la fotografía con la recreación.';
- $('#old').textContent=models?'Antes de 1932':'Fotografía';
- $('#new').textContent=models?'Agosto de 1936':'Modelo 3D';
- split.setAttribute('aria-label',models?'Porcentaje visible del colegio antes de 1932':'Porcentaje visible de fotografía histórica');
- $('.compareFoot p').innerHTML=models?'Dos recreaciones en 3D<br><small>Las formas y los colores son aproximados.</small>':photoFoot;
+ $('#old').textContent=models?eras[left].label:'Fotografía';
+ $('#new').textContent=models?eras[right].label:'Modelo 3D';
+ split.setAttribute('aria-label',models?'Porcentaje visible de la vista «'+eras[left].label+'»':'Porcentaje visible de fotografía histórica');
+ $('#changePair').hidden=right!==2;
+ $('#changePair').textContent=left?'Ver 1936':'Antes de 1932';
+ $('.compareFoot p').innerHTML=right===2?'Comparar con otra época':models?'Dos recreaciones en 3D<br><small>Las formas y los colores son aproximados.</small>':photoFoot;
  stopAuto();tween=null;if(dialog.open)dialog.close();
- comparison.showModal();comparison.scrollTop=0;split.value=48;updateSplit();
+ if(!toggling){comparison.showModal();comparison.scrollTop=0;split.value=48}
+ updateSplit();
  const portrait=models&&W/H<.8;
  const aspect=portrait?clamp((W*.94-28)/(H*.94-195),.55,1.3):1403/989;
  const w=portrait?920:1403,h=Math.round(w/aspect),twin=$('#twin');
@@ -317,11 +366,12 @@ async function compare(models=false){
    for(let i=0;i<16;i+=4){m[i]*=fill;m[i+1]*=fill}
   }
   const other=$('#epochTwin');other.width=w;other.height=h;
-  rebuild(m,w,h,false);other.getContext('2d').drawImage(school,0,0,w,h);
-  render(m,w,h,false)
- }else render(matrixForPhoto(),w,h,false);
- ctx.drawImage(canvas,0,0,w,h);draw()
+  eras[left].paint(m,w,h,false);other.getContext('2d').drawImage(eras[left].canvas,0,0,w,h);
+  eras[right].paint(m,w,h,false)
+ }else eras[0].paint(matrixForPhoto(),w,h,false);
+ ctx.drawImage(eras[right].canvas,0,0,w,h);draw()
 }
+$('#changePair').onclick=()=>compare(true,1-reference);
 function matrixForPhoto(){
  const m=matrix(historicalCamera(1403,989));
  const ratio=W/H*989/1403;
@@ -330,13 +380,13 @@ function matrixForPhoto(){
  for(let j=0;j<16;j+=4)m[j]=(m[j]-cx*m[j+3])*ratio+cx*m[j+3];
  return m;
 }
-$('#compareBtn').onclick=()=>compare(restored);
+$('#compareBtn').onclick=()=>compare(active!==0);
 $('#photoOpen').onclick=$('#photoLink').onclick=()=>compare(false);
 $('#compareClose').onclick=()=>comparison.close();
 comparison.onclick=e=>{if(e.target===comparison&&!(e.clientX>=comparison.offsetLeft&&e.clientX<=comparison.offsetLeft+comparison.offsetWidth&&e.clientY>=comparison.offsetTop&&e.clientY<=comparison.offsetTop+comparison.offsetHeight))comparison.close()};
 $('#matchView').onclick=()=>{
  comparison.close();if(comparingModels)return;
- if(restored){restored=false;updateEpoch()}
+ if(active){active=0;updateEpoch()}
  select(0,true);cam=historicalCamera(W,H);drag=true;hint.style.opacity=0;
  if(marks)labels.click();request();
 };
