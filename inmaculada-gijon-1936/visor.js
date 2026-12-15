@@ -1,4 +1,4 @@
-import {viewer} from './motor.js?v=acceso2';
+import {viewer} from './motor.js?v=calles5';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const comparison=$('#comparison');
 const canvas=$('#vista'),stage=$('#viewer'),dialog=$('#story'),spin=$('#spin'),labels=$('#labels'),hint=$('#hint');
@@ -6,6 +6,23 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 const rad=Math.PI/180;
 const plot=[[-34,-124],[-34,105],[34,42],[84,-17],[84,-124]];
+const district=$('#district'),streets=$('#streets');
+const outline=[[-61,-138],[-61,118],[-41,133],[-17,133],[100,12],[100,-138]];
+const streetNames=[[-35.8,1,14,0,-1],[27,1,52,.695,-.719],[-35,1,99,0,-1]];
+let surroundings=new URL(location.href).searchParams.get('entorno')!=='0';
+function showDistrict(){return surroundings&&(mode===0||mode===4)&&eras[active].paint?.street}
+function nameStreets(m){
+ streets.hidden=!(showDistrict()&&marks&&mode===4&&cam.e>68&&!tween&&!auto);
+ if(streets.hidden)return;
+ streetNames.forEach(([x,y,z,dx,dz],i)=>{
+  const [u,v]=project([x,y,z],m),[s,t]=project([x+dx,y,z+dz],m);
+  const el=streets.children[i];
+  let angle=Math.atan2(t-v,s-u)*180/Math.PI;
+  if(angle>90)angle-=180;if(angle< -90)angle+=180;
+  el.style.transform='translate('+u+'px,'+v+'px) translate(-50%,-50%) rotate('+angle+'deg)';
+  el.hidden=(v<H*.19||v>H-85||u<7||u>W-7);
+ })
+}
 const sites=[
  {title:'Conjunto',a:-55,e:33,target:[9,4,-17],size:211},
  {title:'La capilla neogótica',a:-32,e:22,target:[-21,9.6,29],size:60,mark:[-24,20.8,40],text:'La iglesia original tenía una sola nave y seis grandes ventanales en el lateral. Tras la guerra, la fachada cambió por completo.'},
@@ -60,11 +77,15 @@ function preset(i){
   else if(tall){a=-11;e=47;pers=.27}
   else if(short){a=-64;e=26}
   else {a=-56;e=30}
+  if(surroundings&&i===0){
+   a=tall?-5:short?72:65;e=tall?52:short?33:39;pers=.20;
+   x=16;z=-11;
+  }
   let c={x,y,z,s:240,a,e,pers,cx:0,cy:0};
-  const bounds=[...plot.map(([x,z])=>[x,-4,z]),...plot.map(([x,z])=>[x,4,z]),[-24,24,40],[30,15,-40],[-26,15,-40],[2,22,23],[30,15,40]];
-  const xfill=i===4?.74:tall?.94:.85;
-  const top=i===4?(tall?.2:.21):tall?Math.max(.20,Math.min(.265,168/H)):short?.14:.145;
-  const bottom=i===4?(tall?.19:.16):tall?.21:short?.18:.176;
+  const bounds=surroundings?[...outline.map(([x,z])=>[x,-4,z]),...outline.slice(0,5).map(([x,z])=>[x,21,z]),[-57,22,-124],[1,27,22]]:[...plot.map(([x,z])=>[x,-4,z]),...plot.map(([x,z])=>[x,4,z]),[-24,24,40],[30,15,-40],[-26,15,-40],[2,22,23],[30,15,40]];
+  const xfill=surroundings?(tall?.95:i===4?.83:.87):i===4?.74:tall?.94:.85;
+  const top=surroundings?(tall?clamp(182/H,.207,.29):short?.16:.172):i===4?(tall?.2:.21):tall?Math.max(.20,Math.min(.265,168/H)):short?.14:.145;
+  const bottom=surroundings?(tall?.232:short?.22:.176):i===4?(tall?.19:.16):tall?.21:short?.18:.176;
   for(let n=0;n<4;n++){
    const m=matrix(c),bb=bounds.map(p=>project(p,m)),xs=bb.map(j=>j[0]),ys=bb.map(j=>j[1]);
    let x1=Math.min(...xs),x2=Math.max(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
@@ -92,24 +113,32 @@ function preset(i){
  if(tall){s=(i===3?(active===2?99:63):44)/ratio;cy=.09}
  if(i===2&&active!==2){e=tall?48:41}
  if(short){s*=.93;cy=0}
+ if(active===2&&i===2){
+  if(tall){s=Math.max(97,54/ratio);cy=H<750?.437:.363}
+  else {s=short?87:83;cy=-.063;cx=short?.22:.087}
+ }
  return {a,e,x,y,z,cx,cy,s,pers}
 }
 function select(i,now=false,detail='entrada'){
  access=detail;
- mode=i;stopAuto();drag=false;
+ mode=i;stage.classList.toggle('plan',mode===4);stopAuto();drag=false;
  const s=placeAt(i),target=preset(i);target.a=cam.a+((target.a-cam.a)%360+540)%360-180;
  $$('#lower button').forEach((el,k)=>el.setAttribute('aria-pressed',k===i));
  $('#details').hidden=!s.text;
  $('#place').innerHTML=s.text?'<strong>'+s.title+'</strong><p>'+s.text+'</p>':'';
  labels.hidden=!!s.text;
  accessButtons();
- if(active===2){
+ {
   const u=new URL(location.href);
-  if(i===1)u.hash=access;
+  if(i===1&&active===2)u.hash=access;
+  else if(i===4)u.hash='planta';
+  else if(i===2)u.hash='patio';
+  else if(u.hash==='#patio'||u.hash==='#planta')u.hash='';
   else if(Object.hasOwn(views,u.hash.slice(1)))u.hash='';
   if(u.href!==location.href)history.replaceState(history.state,'',u);
  }
  $('#fromPatio').hidden=i!==2;
+ $('#palmSource').hidden=i!==2||active!==2;
  hint.style.opacity=i===0?'1':'0';
  if(now||reduced){cam=target;tween=null}else tween={from:{...cam},to:target,time:performance.now(),duration:970};
  request();
@@ -118,7 +147,7 @@ function redrawShadow(m){
  sc.clearRect(0,0,shadow.width,shadow.height);if(cam.s<65||cam.pers>.6)return;
  sc.save();sc.scale(.55,.55);
  sc.beginPath();
- for(const [x,z] of plot){let [px,py]=project([x,-4.3,z],m);sc.lineTo(px,py)}
+ for(const [x,z] of (showDistrict()?outline:plot)){let [px,py]=project([x,-4.3,z],m);sc.lineTo(px,py)}
  sc.closePath();
  sc.shadowColor='rgba(53,38,27,.42)';sc.shadowBlur=H/cam.s*2.7;sc.shadowOffsetY=H/cam.s*1.1;sc.shadowOffsetX=H/cam.s;
  sc.fillStyle='#594737';sc.fill();sc.shadowBlur=H/cam.s*.63;sc.shadowOffsetY=.6;sc.fill();sc.restore()
@@ -131,7 +160,9 @@ function draw(){
  $('header').classList.toggle('compact',busy);
  if(auto||drag||!overview)hint.style.opacity=0;
 
- eras[active].paint(m,W,H,!!tween||auto||pointers.size>0);
+ const city=showDistrict();
+ eras[active].paint(m,W,H,!!tween||auto||pointers.size>0,true,city);
+ nameStreets(m);
  const show=(mode===0||mode===4)&&marks&&!tween&&!auto;
  const collisions=[];
  hotspot.forEach((b,j)=>{
@@ -202,6 +233,17 @@ window.addEventListener('keydown',e=>{
  if(f){interact();e.preventDefault();f()}
 });
 $$('nav button').forEach((b,i)=>b.onclick=()=>select(i));
+function districtState(){
+ district.setAttribute('aria-pressed',String(surroundings));
+ district.title=surroundings?'Ocultar el entorno':'Mostrar el entorno';
+}
+districtState();
+district.onclick=()=>{
+ if(!ready||loading)return;
+ surroundings=!surroundings;districtState();
+ select(mode);
+};
+$('#palmLink').onclick=()=>select(2);
 $('#near').onclick=()=>zoom(.76);$('#far').onclick=()=>zoom(1/.76);
 $('#clear').onclick=$('#reset').onclick=()=>select(0);
 labels.onclick=()=>{
@@ -236,7 +278,7 @@ const periodTexts=[
 const eras=[
  {key:'',label:'Agosto de 1936',subtitle:'Ruinas del cuartel del Simancas',file:'Inmaculada-1936.glb',canvas},
  {key:'colegio',label:'Antes de 1932',subtitle:'Recreación del colegio antes de la guerra',file:'conjunto.bin',canvas:school},
- {key:'actualidad',label:'Actualidad',subtitle:'El colegio hoy · Recreación en 3D',file:'actual.bin?v=acceso2',canvas:$('#today')}
+ {key:'actualidad',label:'Actualidad',subtitle:'El colegio hoy · Recreación en 3D',file:'actual.bin?v=patio24',canvas:$('#today')}
 ];
 const requested=new URL(location.href).searchParams.get('epoca')??(metaURL.dataset.root?'actualidad':'');
 const initial=Math.max(0,eras.findIndex(e=>e.key===requested));
@@ -265,7 +307,7 @@ function accessButtons(){
 }
 const modern=[
  historic[0],views.entrada,
- {title:'El jardín interior',a:164,e:48,target:[2,11,8],size:75,mark:[1.2,25,23],text:'La torre octogonal sigue marcando el eje del patio. Entre la palmera y el monumento se abren los caminos del jardín.'},
+ {title:'La palmera del patio',a:164,e:58,target:[2,7,5],size:73,mark:[1.2,25,23],text:'La palmera de las fotos de despedida sobrevivió a la Guerra Civil. En 2024, tras más de un siglo en el jardín, hubo que talarla por el picudo rojo.'},
  {title:'El campo de fútbol',a:128,e:43,target:[34,2,-69.5],size:136,mark:[34,1,-69.5],text:'El césped ocupa buena parte del antiguo patio de recreo. A un lado quedan las pistas azules y al fondo se ven las cubiertas de los pabellones.'},
  historic[4]
 ];
@@ -280,6 +322,8 @@ function updateEpoch(){
  for(const b of epochButtons)b.setAttribute('aria-pressed',String(Number(b.dataset.era)===active));
  $('#gardenLink').setAttribute('aria-label','Ver jardín interior antes de 1932');
  $('#gardenLink').hidden=!before;
+ $('#palmLink').hidden=!now;
+ $('#palmSource').hidden=!now||mode!==2;
  $('#fromPatio').textContent=before?'Entrar en el jardín':'Ver el jardín antes de 1932';
  const g=new URL(gardenURL);
  if(before)g.searchParams.set('desde','colegio');
@@ -326,7 +370,14 @@ function busy(value,button){
 }
 async function loadModel(i){
  const e=eras[i];
- e.paint??=await viewer(e.canvas,new URL('assets/'+e.file,import.meta.url).href);
+ if(e.paint)return;
+ const part=['1936','1932','hoy'][i];
+ e.paint=await viewer(e.canvas,new URL('assets/'+e.file,import.meta.url).href,
+  new URL('assets/entorno-'+part+'.bin?v=calles5',import.meta.url).href);
+ if(!e.paint.street){
+  errorBox.textContent='No se pudo cargar el entorno. Puedes explorar el colegio.';
+  errorBox.hidden=false;setTimeout(()=>errorBox.hidden=true,5000);
+ }
 }
 function failure(e){
  console.error(e);errorBox.textContent='No se ha podido cargar la vista. Pulsa de nuevo para reintentar.';
@@ -337,7 +388,9 @@ async function switchEpoch(i,button){
  stopAuto();tween=null;busy(true,button);
  try{
   await loadModel(i);
-  active=i;updateEpoch();draw();
+  active=i;updateEpoch();
+  if(!drag&&mode!==0&&mode!==4)select(mode,true,access);
+  draw();
  }catch(e){failure(e)}
  finally{busy(false);request()}
 }
@@ -351,9 +404,12 @@ try{
  ready=true;busy(false);$('#pins').hidden=false;$('#load').hidden=true;
  const deepLink=location.hash.slice(1);
  if(deepLink==='patio')select(2,true);
+ if(deepLink==='planta')select(4,true);
  if(active===2&&Object.hasOwn(views,deepLink))select(1,true,deepLink);
  window.addEventListener('hashchange',()=>{
   const key=location.hash.slice(1);
+  if(key==='patio')select(2);
+  if(key==='planta')select(4);
   if(active===2&&Object.hasOwn(views,key))select(1,false,key)
  });
  draw()
@@ -408,12 +464,12 @@ async function compare(models=false,left=1){
    if(ratio>1)m[i+1]/=ratio;else m[i]*=ratio
   }
   if(!drag&&(mode===0||mode===4)){
-   const fill=portrait?Math.min(1.34,.945/Math.min(1,ratio)):1.075;
+   const fill=showDistrict()?1:portrait?Math.min(1.34,.945/Math.min(1,ratio)):1.075;
    for(let i=0;i<16;i+=4){m[i]*=fill;m[i+1]*=fill}
   }
   const other=$('#epochTwin');other.width=w;other.height=h;
-  eras[left].paint(m,w,h,false);other.getContext('2d').drawImage(eras[left].canvas,0,0,w,h);
-  eras[right].paint(m,w,h,false)
+  eras[left].paint(m,w,h,false,true,showDistrict());other.getContext('2d').drawImage(eras[left].canvas,0,0,w,h);
+  eras[right].paint(m,w,h,false,true,showDistrict())
  }else eras[0].paint(matrixForPhoto(),w,h,false);
  ctx.drawImage(eras[right].canvas,0,0,w,h);draw()
 }

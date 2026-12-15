@@ -1,5 +1,5 @@
 // Lector del GLB estático de esta maqueta. La iluminación se calcula al crear la malla.
-export async function viewer(canvas,url){
+async function mesh(url){
  const res=await fetch(url);
  if(!res.ok)throw Error(res.status);
  const buffer=new URL(url,location.href).pathname.endsWith('.bin')
@@ -16,8 +16,24 @@ export async function viewer(canvas,url){
  const file=new Blob([raw(obj.images[0].bufferView)],{type:'image/jpeg'});
  const texture=new Image();texture.src=URL.createObjectURL(file);await texture.decode();URL.revokeObjectURL(texture.src);
  const limit=obj.extras?.archOffset??index.length;
+ return {pos,color,uv,index,texture,limit};
+}
+// El entorno se monta como una segunda malla. Comparte cámara y profundidad,
+// sin alterar la geometría ni los archivos de descarga del colegio.
+export async function viewer(canvas,url,streetURL){
+ const [school,street]=await Promise.all([mesh(url),streetURL&&mesh(streetURL).catch(e=>{console.warn('Entorno',e);return null})]);
+ const layers=street?[school,street]:[school];
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'low-power'});
- if(!gl)return cpu(canvas,pos,color,uv,index,texture,limit);
+ if(!gl){
+  const painters=layers.map(o=>cpu(canvas,o.pos,o.color,o.uv,o.index,o.texture,o.limit));
+  const paint=(m,w,h,moving,arch=true,city=false)=>{
+   const extra=city&&painters[1];
+   const shared=painters[0](m,w,h,moving,arch,null,!!extra);
+   if(extra)extra(m,w,h,moving,true,shared);
+  };
+  paint.street=!!street;
+  return paint;
+ }
  const setup=()=>{
   const program=gl.createProgram();
   function shader(type,src){
@@ -47,29 +63,40 @@ export async function viewer(canvas,url){
    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,type,norm,0,0)
   }
+  const batches=layers.map(({pos,color,uv,index,texture,limit})=>{
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   attrib('point',pos,3,gl.FLOAT,false);attrib('color',color,4,gl.UNSIGNED_BYTE,true);attrib('uv',uv,2,gl.UNSIGNED_SHORT,true);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
   const target=gl.TEXTURE_2D;
-  gl.bindTexture(target,gl.createTexture());
+  const map=gl.createTexture();gl.bindTexture(target,map);
   gl.texImage2D(target,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,texture);
   gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(target,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.generateMipmap(target);gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(target,gl.TEXTURE_MAX_LEVEL,4);
   const ext=gl.getExtension('EXT_texture_filter_anisotropic');
   if(ext)gl.texParameterf(target,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  return {vao,map,count:index.length,limit}
+  });
+  gl.bindVertexArray(null);
   gl.clearColor(0,0,0,0);gl.enable(gl.DEPTH_TEST);
-  return gl.getUniformLocation(program,'projection');
+  return {uniform:gl.getUniformLocation(program,'projection'),batches};
  };
- let uniform=setup(),last;
+ let state=setup(),last;
  canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
- canvas.addEventListener('webglcontextrestored',()=>{uniform=setup();if(last)paint(...last)});
- function paint(m,w,h,moving,arch=true){
-  last=[m,w,h,moving,arch];
+ canvas.addEventListener('webglcontextrestored',()=>{state=setup();if(last)paint(...last)});
+ function paint(m,w,h,moving,arch=true,city=false){
+  last=[m,w,h,moving,arch,city];
   const dpr=Math.min(Math.max(1.25,devicePixelRatio),2.5,Math.sqrt(4200000/(w*h)));
   const W=Math.round(w*dpr),H=Math.round(h*dpr);
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.uniformMatrix4fv(uniform,false,m);gl.drawElements(gl.TRIANGLES,arch?index.length:limit,gl.UNSIGNED_INT,0)
+  gl.uniformMatrix4fv(state.uniform,false,m);
+  for(let i=0;i<state.batches.length&&(i===0||city);i++){
+   const part=state.batches[i];
+   gl.bindVertexArray(part.vao);gl.bindTexture(gl.TEXTURE_2D,part.map);
+   gl.drawElements(gl.TRIANGLES,arch?part.count:part.limit,gl.UNSIGNED_INT,0)
+  }
  }
+ paint.street=!!street;
  return paint;
 }
 // Rasterización alternativa para navegadores sin aceleración 3D.
@@ -88,13 +115,13 @@ function cpu(canvas,pos,color,uv,idx,texture,limit){
   for(const field of [px,py,pz,U,V])field[v]=field[a]+u*(field[b]-field[a]);
   pw[v]=8;
  }
- return (m,w,h,moving,arch=true)=>{
+ return (m,w,h,moving,arch=true,shared=null,more=false)=>{
   const d=Math.min(moving?1:2.2,Math.sqrt((moving?380000:2350000)/(w*h)));
   const W=Math.round(w*d),H=Math.round(h*d);
-  if(canvas.width!==W||canvas.height!==H||!image){
+  if(shared){({image,depth,pixels}=shared)}else if(canvas.width!==W||canvas.height!==H||!image){
    canvas.width=W;canvas.height=H;image=ctx.createImageData(W,H);pixels=new Uint32Array(image.data.buffer);depth=new Float32Array(W*H)
   }
-  pixels.fill(0);depth.fill(2);
+  if(!shared){pixels.fill(0);depth.fill(2)}
   for(let i=0,k=0;i<N;i++,k+=3){
    const x=pos[k],y=pos[k+1],z=pos[k+2],f=1/((m[3]*x+m[7]*y+m[11]*z+m[15])||1e-8);
    px[i]=W*.5*(1+f*(m[0]*x+m[4]*y+m[8]*z+m[12]));py[i]=H*.5*(1-f*(m[1]*x+m[5]*y+m[9]*z+m[13]));
@@ -136,6 +163,7 @@ function cpu(canvas,pos,color,uv,idx,texture,limit){
     }
    }
   }
+  if(more)return {image,depth,pixels};
   ctx.putImageData(image,0,0)
  }
 }
