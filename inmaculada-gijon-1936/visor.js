@@ -9,7 +9,7 @@ const plot=[[-34,-124],[-34,105],[34,42],[84,-17],[84,-124]];
 const district=$('#district'),streets=$('#streets');
 const outline=[[-61,-138],[-61,118],[-41,133],[-17,133],[100,12],[100,-138]];
 const streetNames=[[-35.8,1,14,0,-1],[27,1,52,.695,-.719],[-35,1,99,0,-1]];
-let surroundings=new URL(location.href).searchParams.get('entorno')!=='0';
+let surroundings=false;
 function showDistrict(){return surroundings&&(mode===0||mode===4)&&eras[active].paint?.street}
 function nameStreets(m){
  streets.hidden=!(showDistrict()&&marks&&mode===4&&cam.e>68&&!tween&&!auto);
