@@ -1,4 +1,4 @@
-import {viewer} from './motor.js';
+import {viewer} from './motor.js?v=acceso2';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const comparison=$('#comparison');
 const canvas=$('#vista'),stage=$('#viewer'),dialog=$('#story'),spin=$('#spin'),labels=$('#labels'),hint=$('#hint');
@@ -46,13 +46,13 @@ function matrix(c){
   m[k+3]=-eye[i]*f;
   m[k]=right[i]*2*H/(c.s*W)+m[k+3]*c.cx;
   m[k+1]=up[i]*2/c.s+m[k+3]*c.cy;
-  m[k+2]=-eye[i]*(f*.955+1/670);
+  m[k+2]=-eye[i]*(f*(c.pers>.6?.44:.955)+1/670);
  }
  for(let i=0;i<4;i++)m[12+i]=[c.cx,c.cy,0,1][i]-m[i]*c.x-m[i+4]*c.y-m[i+8]*c.z;
  return m
 }
 function preset(i){
- const p=sites[i],ratio=W/H,tall=ratio<.87,short=H<570&&ratio>1;
+ const p=placeAt(i),ratio=W/H,tall=ratio<.87,short=H<570&&ratio>1;
  let a=p.a,e=p.e,[x,y,z]=p.target,cx=0,cy=tall?-.015:.006,pers=.34;
  let s=p.size/Math.min(1.38,ratio*(tall?.96:.92));
  if(i===0||i===4){
@@ -73,25 +73,49 @@ function preset(i){
   }
   return c;
  }
+ if(active===2&&i===1){
+  if(access==='entrada'){
+   // Cámara estimada por correspondencias entre la fotografía de 2012,
+   // la cornisa, la puerta y los postes de las cadenas.
+   const k=Math.min(short?.86:tall?(H<735?.393:.5):.791,ratio*(tall?.835:.702));
+   return {a,e,x,y,z,s:39.80/k,pers:.987/k,cx:tall?-.061:.062,cy:.444*k+(tall?(H<735?.353:.298):.07)}
+  }
+  s=Math.max(p.height,p.size/ratio);
+  cx=tall?0:short?.26:.068;cy=tall?.263:.044;
+  if(tall){
+   const tight=H<750;
+   s=Math.max(s,p.height*(tight?1.83:1.67));
+   cy=tight?.356:.30;
+  }
+  return {a,e,x,y,z,cx,cy,s,pers:p.pers}
+ }
  if(tall){s=(i===3?(active===2?99:63):44)/ratio;cy=.09}
  if(i===2&&active!==2){e=tall?48:41}
  if(short){s*=.93;cy=0}
  return {a,e,x,y,z,cx,cy,s,pers}
 }
-function select(i,now=false){
+function select(i,now=false,detail='entrada'){
+ access=detail;
  mode=i;stopAuto();drag=false;
- const s=sites[i],target=preset(i);target.a=cam.a+((target.a-cam.a)%360+540)%360-180;
+ const s=placeAt(i),target=preset(i);target.a=cam.a+((target.a-cam.a)%360+540)%360-180;
  $$('#lower button').forEach((el,k)=>el.setAttribute('aria-pressed',k===i));
  $('#details').hidden=!s.text;
  $('#place').innerHTML=s.text?'<strong>'+s.title+'</strong><p>'+s.text+'</p>':'';
  labels.hidden=!!s.text;
+ accessButtons();
+ if(active===2){
+  const u=new URL(location.href);
+  if(i===1)u.hash=access;
+  else if(Object.hasOwn(views,u.hash.slice(1)))u.hash='';
+  if(u.href!==location.href)history.replaceState(history.state,'',u);
+ }
  $('#fromPatio').hidden=i!==2;
  hint.style.opacity=i===0?'1':'0';
  if(now||reduced){cam=target;tween=null}else tween={from:{...cam},to:target,time:performance.now(),duration:970};
  request();
 }
 function redrawShadow(m){
- sc.clearRect(0,0,shadow.width,shadow.height);if(cam.s<65)return;
+ sc.clearRect(0,0,shadow.width,shadow.height);if(cam.s<65||cam.pers>.6)return;
  sc.save();sc.scale(.55,.55);
  sc.beginPath();
  for(const [x,z] of plot){let [px,py]=project([x,-4.3,z],m);sc.lineTo(px,py)}
@@ -212,15 +236,35 @@ const periodTexts=[
 const eras=[
  {key:'',label:'Agosto de 1936',subtitle:'Ruinas del cuartel del Simancas',file:'Inmaculada-1936.glb',canvas},
  {key:'colegio',label:'Antes de 1932',subtitle:'Recreación del colegio antes de la guerra',file:'conjunto.bin',canvas:school},
- {key:'actualidad',label:'Actualidad',subtitle:'El colegio hoy · Recreación en 3D',file:'actual.bin',canvas:$('#today')}
+ {key:'actualidad',label:'Actualidad',subtitle:'El colegio hoy · Recreación en 3D',file:'actual.bin?v=acceso2',canvas:$('#today')}
 ];
 const requested=new URL(location.href).searchParams.get('epoca')??(metaURL.dataset.root?'actualidad':'');
 const initial=Math.max(0,eras.findIndex(e=>e.key===requested));
 const present=$('#present');
 const historic=sites.map(s=>({...s}));
+const views={
+ entrada:{label:'Entrada',title:'La entrada',a:-32.54,e:6.42,target:[-15.06,14.615,51.58],mark:[4.9,5.63,41],text:'Entre las dos escalinatas, la rampa sube desde el aparcamiento hasta las puertas.'},
+ iglesia:{label:'Iglesia',title:'La iglesia',a:-22,e:15,target:[-18.7,11,40],size:31,height:35,pers:.32,text:'Tres puertas rojas se abren al descansillo que comunica la iglesia con el colegio.'},
+ rampa:{label:'Rampa',title:'La rampa de acceso',a:-19,e:24,target:[-4.68,2.52,44.5],size:28,height:16.5,pers:.34,text:'La rampa sube en dos tramos. El rellano de giro está junto a las escaleras del colegio.'},
+ cadenas:{label:'Cadenas',title:'El aparcamiento',a:-18,e:16,target:[-16.5,1.63,66.1],size:21,height:13,pers:.46,text:'Los pilares de piedra y las cadenas delimitan el aparcamiento.'},
+ monumento:{label:'Monumento',title:'El monumento',a:-61,e:8,target:[15.18,8.85,45.37],size:19,height:23,pers:.32,text:'El relieve de Manuel Álvarez Laviada mira hacia la calle Cabrales.'}
+};
+let access='entrada';
+function placeAt(i){return active===2&&i===1?views[access]:sites[i]}
+function accessButtons(){
+ const group=$('#accessViews');
+ group.hidden=active!==2||mode!==1;
+ if(group.hidden)return;
+ const items=Object.keys(views).filter(k=>k!==access);
+ group.replaceChildren(...items.map(k=>{
+  const button=document.createElement('button');
+  button.textContent=views[k].label;
+  button.onclick=()=>select(1,false,k);
+  return button
+ }));
+}
 const modern=[
- historic[0],
- {title:'La iglesia actual',a:-25,e:17,target:[-16,10.8,37],size:51,mark:[-18,21.4,40.5],text:'La escalinata conduce a tres puertas rojas. Sobre ellas se alza un frontón triangular donde antes se recortaba la fachada neogótica.'},
+ historic[0],views.entrada,
  {title:'El jardín interior',a:164,e:48,target:[2,11,8],size:75,mark:[1.2,25,23],text:'La torre octogonal sigue marcando el eje del patio. Entre la palmera y el monumento se abren los caminos del jardín.'},
  {title:'El campo de fútbol',a:128,e:43,target:[34,2,-69.5],size:136,mark:[34,1,-69.5],text:'El césped ocupa buena parte del antiguo patio de recreo. A un lado quedan las pistas azules y al fondo se ven las cubiertas de los pabellones.'},
  historic[4]
@@ -253,14 +297,15 @@ function updateEpoch(){
   b.setAttribute('aria-label','Ver '+s.title.toLowerCase());
   b.querySelector('span').textContent=s.title;
  }
- for(const [i,name] of [[1,now?'Iglesia':'Capilla'],[3,now?'Campo':'Frontón']]){
+ for(const [i,name] of [[1,now?'Entrada':'Capilla'],[3,now?'Campo':'Frontón']]){
   const b=$('[data-view="'+i+'"]');
   b.lastChild.textContent=name;
   if(i===3)b.querySelector('use').setAttribute('href',now?'#field':'#muro');
  }
+ accessButtons();
  if(sites[mode].text){
-  $('#place strong').textContent=sites[mode].title;
-  $('#place p').textContent=sites[mode].text;
+  $('#place strong').textContent=placeAt(mode).title;
+  $('#place p').textContent=placeAt(mode).text;
  }
  const link=new URL(location.href),share=new URL(now?todayURL:canonical);
  if(before)share.searchParams.set('epoca','colegio');
@@ -270,6 +315,7 @@ function updateEpoch(){
   if(before)link.searchParams.set('epoca',era.key);
  }else if(active)link.searchParams.set('epoca',era.key);
  else link.searchParams.set('epoca','');
+ if(!now&&Object.hasOwn(views,link.hash.slice(1)))link.hash='';
  if(link.href!==location.href)history.replaceState(history.state,'',link);
  const msg=now?'Explora en 3D cómo es hoy el colegio de la Inmaculada de Gijón.':'Explora en 3D el colegio de la Inmaculada de Gijón antes de la guerra.';
  $('#whatsapp').href=active?'https://wa.me/?text='+encodeURIComponent(msg+'\n\n'+share.href):originalMessage;
@@ -309,7 +355,13 @@ try{
  try{await loadModel(initial)}
  catch(e){if(!initial)throw e;failure(e);active=0;await loadModel(0);updateEpoch()}
  ready=true;busy(false);$('#pins').hidden=false;$('#load').hidden=true;
- if(location.hash==='#patio')select(2,true);
+ const deepLink=location.hash.slice(1);
+ if(deepLink==='patio')select(2,true);
+ if(active===2&&Object.hasOwn(views,deepLink))select(1,true,deepLink);
+ window.addEventListener('hashchange',()=>{
+  const key=location.hash.slice(1);
+  if(active===2&&Object.hasOwn(views,key))select(1,false,key)
+ });
  draw()
 }catch(e){console.error(e);$('#load').innerHTML='No se ha podido abrir el modelo. <button class="pill" onclick="location.reload()">Volver a intentar</button>'}
 // Cámara ajustada con correspondencias entre esquinas del edificio y la foto 13244.

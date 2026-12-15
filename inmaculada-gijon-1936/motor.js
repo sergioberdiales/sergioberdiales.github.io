@@ -2,7 +2,7 @@
 export async function viewer(canvas,url){
  const res=await fetch(url);
  if(!res.ok)throw Error(res.status);
- const buffer=url.endsWith('.bin')
+ const buffer=new URL(url,location.href).pathname.endsWith('.bin')
   ? await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   : await res.arrayBuffer();
  const header=new DataView(buffer);

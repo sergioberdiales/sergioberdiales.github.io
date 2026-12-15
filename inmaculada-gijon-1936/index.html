@@ -94,6 +94,20 @@ header.compact #epochRow{margin-top:0}
 @media(max-width:374px){#present svg,#matchView svg{display:none}#epochRow{gap:4px}#epochRow button,#gardenLink{padding:8px}}
 @media(max-height:570px) and (orientation:landscape){#present{padding:8px 13px;min-height:36px;font-size:.81rem}}
 @media(prefers-reduced-motion:reduce){#present[aria-busy=true] svg{animation:none}}
+#accessViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
+#accessViews button{background:#e5ebe3;color:#254937;min-height:37px;border-radius:20px;font-size:.86rem;font-weight:700;line-height:1.04;padding:6px 10px}
+#accessViews button:hover,#accessViews button:focus-visible{color:white;background:#354d3d}
+#details:has(#accessViews:not([hidden])){width:304px}
+@media(max-width:795px),(max-aspect-ratio:4/5){
+ #accessViews{margin-top:8px;gap:4px}
+ #accessViews button{font-size:.8rem;min-height:35px;padding:6px}
+}
+@media(max-height:570px) and (orientation:landscape){
+ #accessViews{margin-top:6px;gap:4px}
+ #accessViews button{font-size:.76rem;min-height:30px}
+ #details:has(#accessViews:not([hidden])){max-width:212px}
+ #details:has(#accessViews:not([hidden])) #place p{display:none}
+}
 </style>
 </head>
 <body>
@@ -136,7 +150,7 @@ header.compact #epochRow{margin-top:0}
 </header>
 <div id="history"><button class="pill" id="compareBtn" aria-label="Comparar con la foto de la maqueta original" title="Comparar con la foto de la maqueta original"><svg><use href="#compare"/></svg><span>Comparar</span></button><button class="pill" id="about" aria-label="Historia y fuentes"><svg><use href="#book"/></svg><span>Historia y fuentes</span></button><button id="expand" class="circle" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#full"/></svg></button></div>
 <div id="load" role="status"><span></span>Preparando la maqueta</div>
-<div id="details" hidden><div id="place" aria-live="polite"></div><a id="fromPatio" class="gardenSmall" hidden href="./patio.html?v=conjunto2">Ver el jardín antes de 1932</a><button title="Volver al conjunto" aria-label="Volver al conjunto" id="clear"><svg><use href="#cross"/></svg></button></div>
+<div id="details" hidden><div id="place" aria-live="polite"></div><div id="accessViews" role="group" aria-label="Detalles de la entrada" hidden></div><a id="fromPatio" class="gardenSmall" hidden href="./patio.html?v=conjunto2">Ver el jardín antes de 1932</a><button title="Volver al conjunto" aria-label="Volver al conjunto" id="clear"><svg><use href="#cross"/></svg></button></div>
 <div id="tools">
 <a id="whatsapp" class="circle" href="https://wa.me/?text=Explora%20en%203D%20c%C3%B3mo%20qued%C3%B3%20el%20colegio%20tras%20los%20combates%20de%20agosto%20de%201936.%0A%0Ahttps%3A%2F%2Fsergioberdiales.github.io%2Finmaculada-gijon-1936%2F" target="_blank" rel="noopener noreferrer" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.6 10.6 7.8-4.2M7.6 13.4l7.8 4.2"/></svg></a>
 <button id="labels" aria-label="Ocultar puntos de interés" title="Ocultar puntos de interés" aria-pressed="true" class="circle"><svg><use href="#marks"/></svg></button>
@@ -176,8 +190,8 @@ header.compact #epochRow{margin-top:0}
 <p>La reconstrucción del conjunto concluyó en 1948. La fachada de la iglesia que hoy se ve desde la calle es distinta de la antigua fachada neogótica.</p>
 <figure><button id="photoOpen" aria-label="Comparar esta fotografía con el modelo 3D"><img src="./assets/Patac-13244.jpg" alt="Vista de la maqueta histórica desde la esquina de la iglesia." loading="lazy"></button><figcaption>Archivo Padre Patac, n.º 13244. <button id="photoLink">Comparar con el modelo 3D</button></figcaption></figure>
 <h3>El colegio hoy</h3>
-<p>Desde la calle se distinguen la escalinata y las tres puertas de la iglesia. Al otro lado de la fachada, la torre octogonal se asoma al jardín. En la vista de planta puedes seguir el contorno del antiguo patio de recreo y ver cuánto espacio ocupa hoy el campo de fútbol.</p>
-<p>La vista «Actualidad» toma como referencia la ortofoto del PNOA, fotografías del colegio y el catálogo municipal. Se ha adaptado la planta a la misma base que las otras dos maquetas. Las alturas, la vegetación, los colores y los detalles de las cubiertas son aproximados.</p>
+<p>Las cadenas delimitan el aparcamiento. Desde allí, la escalinata y la rampa dan acceso al colegio. En la esquina, los peldaños giran bajo el muro curvo del monumento del Simancas. Al otro lado de la fachada, la torre octogonal se asoma al jardín. En la vista de planta puedes seguir el contorno del antiguo patio de recreo y ver cuánto espacio ocupa hoy el campo de fútbol.</p>
+<p>La vista «Actualidad» toma como referencia la ortofoto del PNOA, fotografías del colegio y el catálogo municipal. Una foto de 2012 sirve de referencia para la entrada y el aparcamiento. La planta se ha adaptado a la misma base que las otras dos maquetas. Las alturas, la vegetación, los colores y los detalles de las cubiertas son aproximados.</p>
 <h3>Cómo se hizo esta versión</h3>
 <p>Esta recreación digital sigue los planos cedidos por el padre Patac y las fotografías históricas del edificio y de la maqueta. La exposición del Jovellanos de 2005 documenta además otra maqueta, obra de sus alumnos.</p>
 <p>El trazado, la posición de las alas y los grandes huecos se apoyan en esas imágenes. Las alturas, los colores, los daños concretos y los escombros son interpretaciones. Las divisiones interiores se han simplificado. Las medidas son aproximadas.</p>
@@ -187,7 +201,8 @@ header.compact #epochRow{margin-top:0}
 <h3>Fuentes y fotografías</h3>
 <div id="links">
 <a href="https://www.colegioinmaculada.es/colegio/instalacion" target="_blank" rel="noopener">El jardín y el campo de fútbol<small>Colegio de la Inmaculada · Fotografías de las instalaciones.</small></a>
-<a href="https://documentos.gijon.es/doc/Urbanismo/Catalogo/Fichas/ED-142-I.pdf" target="_blank" rel="noopener">La fachada de la iglesia<small>Ayuntamiento de Gijón · Catálogo urbanístico, ficha ED-142-I.</small></a>
+<a href="https://documentos.gijon.es/doc/Urbanismo/Catalogo/Fichas/ED-142-I.pdf" target="_blank" rel="noopener">La fachada y la planta de la entrada<small>Ayuntamiento de Gijón · Catálogo urbanístico, ficha ED-142-I.</small></a>
+<a href="https://commons.wikimedia.org/wiki/File:Alvarez_Laviada.jpg" target="_blank" rel="noopener">El relieve del Simancas<small>Wikimedia Commons · Vista frontal de la cruz y los dos ángeles de Manuel Álvarez Laviada.</small></a>
 <a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/estado_actual/5.jpg" target="_blank" rel="noopener">Vista desde la calle<small>Exposición del Real Instituto Jovellanos · Fachada después de la reconstrucción.</small></a>
 <a href="https://pnoa.ign.es/pnoa-imagen" target="_blank" rel="noopener">El recinto desde el aire<small>Ortofoto del PNOA Máxima Actualidad · © Instituto Geográfico Nacional (IGN), CNIG. Referencia para la planta.</small></a>
 <a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/pasado_siglo/1.jpg" target="_blank" rel="noopener">La fachada y la capilla antes de la guerra<small>Colegio de la Inmaculada · Exposición del Real Instituto Jovellanos.</small></a>
@@ -214,5 +229,5 @@ header.compact #epochRow{margin-top:0}
 </div>
 <div class="compareFoot"><p>Archivo Padre Patac, n.º 13244<br><small>Encuadre aproximado · M. Andrés Eguiburu, fig. 3</small></p><button id="changePair" hidden>Ver 1936</button><button id="matchView" class="pill"><svg><use href="#home"/></svg>Explorar en 3D</button></div>
 </dialog>
-<script type="module" src="./visor.js?v=hoy1"></script>
+<script type="module" src="./visor.js?v=acceso2"></script>
 </body></html>
