@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arabesque · Estudio de ballet</title>
+<meta name="description" content="Compón y ensaya una coreografía de ballet por tiempos con tu propia música.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<header>
+<div class="brand"><img src="logo.svg" alt="">Arabesque</div>
+<button id="project" title="Editar el proyecto"><span>El lago de los cisnes</span><i data-i="pencil"></i></button>
+<div id="createTools"><button id="newProject" class="secondary"><i data-i="plus"></i>Nueva coreografía</button><button id="examples">Ejemplos<i data-i="down"></i></button></div>
+<nav>
+<button id="undo" aria-label="Deshacer" title="Deshacer (Ctrl + Z)" data-i="undo"></button>
+<button id="redo" aria-label="Rehacer" title="Rehacer (Ctrl + Y)" data-i="redo"></button>
+<b class="divider"></b>
+<button id="help" title="Ayuda" aria-label="Ayuda" data-i="help"></button>
+<button id="open" title="Abrir proyecto" aria-label="Abrir proyecto" data-i="folder"></button>
+<button id="save" class="primary" title="Descargar proyecto" aria-label="Guardar proyecto"><i data-i="save"></i><span>Guardar</span></button>
+</nav>
+</header>
+<main>
+<section id="stage" aria-label="Escenario">
+<canvas id="scene"></canvas>
+<div class="overlay">
+<div class="tabs">
+<button class="active" id="front"><i data-i="stage"></i>Frontal</button>
+<button id="solo" title="Ver de cerca y girar la cámara" aria-pressed="false">Solo 3D</button>
+<button id="over"><i data-i="top"></i>Cenital</button>
+</div>
+<div class="actions">
+<button id="grid" data-i="grid" title="Cuadrícula" aria-label="Cuadrícula" aria-pressed="true"></button>
+<button id="full" data-i="full" title="Ampliar escenario" aria-label="Ampliar escenario"></button>
+</div>
+</div>
+<div id="orbit" hidden><label for="angle">Girar</label><input id="angle" aria-label="Ángulo de la cámara" type="range" min="-180" max="180" value="0"><output id="degrees">0°</output></div>
+<div id="marks"></div>
+<div id="movebar" hidden><span>Colocar en</span> <button id="atStart">Inicio del paso</button><button id="atEnd">Final</button><button id="finish" data-i="check" title="Terminar" aria-label="Terminar"></button></div>
+<button id="place" title="Editar el recorrido"><i data-i="move"></i>Posición</button>
+</section>
+<aside class="card" id="library">
+<div class="title"><div class="catalog" role="group" aria-label="Pasos de ballet"><button id="classic">Ballet</button><button id="cygnets">Cisnes</button></div><button id="group" title="Editar los mismos tiempos en todas las pistas" aria-pressed="false"><i data-i="group"></i>Todas</button></div>
+<div class="steps"></div>
+<div class="inspector">
+<div class="duration"><span>Duración</span><div class="spin"><button id="less" aria-label="Reducir duración" data-i="minus"></button><span id="dur"></span><button id="more" aria-label="Aumentar duración" data-i="plus"></button></div></div>
+<button id="mirror" aria-pressed="false" title="Invertir la orientación"><i data-i="mirror"></i>Espejo</button>
+</div>
+</aside>
+<section id="score" class="card">
+<div id="transport">
+<button id="music" title="Cambiar música y ajustar sincronización"><i class="note" data-i="note"></i><span id="song"></span><i data-i="down"></i></button>
+<div class="playback">
+<button id="rewind" data-i="rewind" title="Volver al inicio" aria-label="Volver al inicio"></button>
+<button id="prev" title="Tiempo anterior" aria-label="Tiempo anterior" data-i="prev"></button>
+<button id="play" class="primary" aria-label="Reproducir" title="Reproducir (espacio)" data-i="play"></button>
+<button id="next" title="Tiempo siguiente" aria-label="Tiempo siguiente" data-i="next"></button>
+<span class="time"><strong id="now">0:00</strong> / <span id="end">0:20</span></span>
+</div>
+<div class="settings">
+<button id="loop" title="Repetir la coreografía" aria-label="Repetir la coreografía" aria-pressed="false" data-i="loop"></button>
+<button id="speed" title="Velocidad de ensayo">1×</button>
+<button id="tempo" title="Ajustar el tempo"><i data-i="tempo"></i><span>96 BPM</span></button>
+</div>
+</div>
+<div id="tracks">
+<div id="names"></div>
+<div id="scroller"><div id="sheet"></div></div>
+</div>
+<div id="bottom">
+<button id="add"><i data-i="plus"></i>Bailarina</button>
+<div class="editActions">
+<button id="split" title="Dividir en el cursor"><i data-i="cut"></i><span>Dividir</span></button>
+<button id="walk" title="Caminar durante todo el bloque" aria-label="Caminar"><i data-i="shoe"></i><span>Caminar</span></button>
+<button id="rest" title="Sustituir por una pausa"><i data-i="pause"></i><span>Pausa</span></button>
+</div>
+<button id="extend" title="Añadir ocho tiempos"><i data-i="plus"></i>8 tiempos</button>
+</div>
+</section>
+</main>
+<dialog id="dlg"><div class="title"><h2 id="modalTitle"></h2><button id="close" data-i="x" aria-label="Cerrar"></button></div><div id="content"></div></dialog>
+<input type="file" id="soundFile" accept="audio/*" hidden>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<div id="toast" role="status"></div>
+<script src="ballet.js?v=4"></script>
+<script src="swans.js?v=8"></script>
+<script src="movement.js?v=8"></script>
+<script src="rig.js?v=8"></script>
+<script src="portrait.js?v=8"></script>
+<script src="app.js?v=8"></script>
+</body></html>
