@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frontón · El saque en paleta cuero</title>
+<meta name="theme-color" content="#092c28"><link rel="icon" href="banderin.svg">
+<link rel="preload" href="heavy.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="brand"><img src="banderin.svg" alt="" width="43">FRONTÓN</div><span class="school">Escuela de pelota</span>
+<div class="place"><i data-i="pin"></i>Grupo Covadonga · Gijón</div>
+<button id="help" class="icon" aria-label="Ayuda y fuentes" title="Ayuda y fuentes"><i data-i="info"></i></button></header>
+<main>
+<section id="viewer" aria-label="Visor interactivo del saque">
+<canvas aria-label="Pelotari en 3D. Arrastra para girar la cámara y pellizca para acercar."></canvas>
+<div class="tools">
+<div class="group"><button id="camera" class="glass" aria-expanded="false"><i data-i="camera"></i><span id="angle">Cámara 3D</span><i data-i="down"></i></button>
+<div class="pop" id="cameras" hidden></div></div>
+<div class="group"><button id="layers" class="glass" aria-expanded="false"><i data-i="layers"></i>Guías<i data-i="down"></i></button><div class="pop" id="guides" hidden></div></div>
+<button id="full" class="glass icon" aria-label="Ampliar visor" title="Ampliar visor"><i data-i="full"></i></button></div>
+<div class="zooms"><button class="icon" id="plus" aria-label="Acercar"><i data-i="plus"></i></button><button class="icon" id="minus" aria-label="Alejar"><i data-i="minus"></i></button><button class="icon" id="reset" title="Restablecer cámara" aria-label="Restablecer cámara"><i data-i="reset"></i></button></div>
+<div class="playbar">
+<button class="glass" id="guided" aria-pressed="false" title="Pausar en cada fase"><i data-i="next"></i>Paso a paso</button><div id="hint"><i data-i="orbit"></i>Arrastra para girar</div>
+<div id="scrub"><div id="track"><div id="line"></div></div><input id="seek" type="range" min="0" max="394" step="1" value="200" aria-label="Instante del saque"></div>
+<div class="transport">
+<button id="play" class="icon" aria-label="Reproducir"></button>
+<button id="prior" class="icon" aria-label="Fotograma anterior" title="Fotograma anterior"><i data-i="back"></i></button>
+<button id="after" class="icon" aria-label="Fotograma siguiente" title="Fotograma siguiente"><i data-i="next"></i></button>
+<output id="time" aria-live="off"><b>2,00</b><span> / 3,94</span> s</output>
+<button id="repeat" class="icon" aria-label="Repetición" aria-expanded="false"><i data-i="repeat"></i><small></small></button>
+<div id="loops" class="pop bottom" hidden></div>
+<button id="speed" class="glass" aria-label="Velocidad" aria-expanded="false"><span>0,5×</span><i data-i="down"></i></button>
+<div id="speeds" class="pop bottom" hidden></div>
+</div></div>
+</section>
+<aside>
+<div class="heading"><div><div class="kicker">PALETA CUERO · SÉNIOR</div><h1>El saque</h1></div>
+<button id="hand" title="Cambiar mano dominante"><i data-i="hand"></i><span>Diestro</span><i data-i="swap"></i></button></div>
+<div class="ph-head">Fases del saque<span id="count"></span></div>
+<div id="phases"></div>
+<div id="mobileText"></div>
+<div id="practice">
+<button id="quiz"><i data-i="quiz"></i>Juzga el saque</button>
+<section id="challenge" hidden aria-label="Ejercicio de saques">
+<div class="ph-head">Juzga el saque<span id="round"></span></div>
+<h3 id="question"></h3>
+<div id="choices" class="buttons"><button>Falta</button><button>Buena</button><button>Pasa</button></div>
+<p id="feedback" aria-live="polite"></p>
+<button id="nextQ" hidden>Siguiente saque</button>
+<button id="leave">Volver a la lección</button>
+</section><button id="compare"><i data-i="split"></i><span>Comparar errores</span><i data-i="down"></i></button>
+<div id="errors" hidden><div class="buttons"><button id="near">Bote cercano</button><button id="late">Golpe tardío</button></div><p></p><button id="again">Ver en cámara lenta</button></div></div>
+</aside>
+</main>
+<dialog id="detail" aria-labelledby="detailTitle">
+<div class="detailHeading">
+<h2 id="detailTitle">Paleta y agarre</h2>
+<button class="icon" id="closeDetail" aria-label="Cerrar detalle"><i data-i="close"></i></button>
+</div>
+<div class="detailSwitch" role="group" aria-label="Vista del material">
+<button id="graspView" aria-pressed="true">Agarre</button>
+<button id="batView" aria-pressed="false">Paleta completa</button>
+</div>
+<div id="spin">
+<canvas id="piece" tabindex="0" aria-label="Modelo 3D del agarre" aria-describedby="pieceHint"></canvas>
+<button id="homePiece" class="icon" aria-label="Restablecer vista del detalle" title="Restablecer vista"><i data-i="reset"></i></button>
+</div>
+<div id="pieceHint"><i data-i="orbit"></i>Arrastra para girar o usa las flechas</div>
+<p id="pieceNote" aria-live="polite"></p>
+</dialog>
+<dialog id="about"><button id="close" class="icon" aria-label="Cerrar"><i data-i="close"></i></button>
+<div class="kicker">ESCUELA DE PELOTA</div><h2>Cómo practicar</h2>
+<p>El visor abre en el impacto. Pulsa reproducir para ver el saque desde el inicio. Activa <b>Paso a paso</b> para detener el movimiento en cada punto clave y pulsa reproducir para continuar. En las fases 4, 6 y 7 puedes alternar entre dos instantes con los botones de tiempo. Usa los botones de fotograma para afinar la posición.</p>
+<p>Gira con un dedo y acerca con dos. En el menú de repetición puedes aislar una fase. Con teclado, usa el espacio para reproducir o pausar y las flechas de izquierda y derecha para avanzar por fotogramas.</p>
+<h3>Qué muestran las guías</h3><p>La paleta del modelo mide 49,5 × 12,9 cm. Para ver el mango y la posición de los dedos, abre «Paleta y agarre» en la fase 1 o en el menú de cámara. La pelota tiene 47 mm de diámetro. El halo facilita su seguimiento. El amarillo marca la pelota y el naranja, la trayectoria de la paleta. Las huellas indican apoyos. Activa los giros para ver los hombros en azul y la cadera en crema.</p>
+<h3>Juzga el saque</h3><p>Observa el primer bote tras el frontis y elige «Falta», «Buena» o «Pasa». En los cinco ejemplos se supone que el bote previo es legal, el saque es el primero y nadie resta de aire.</p>
+<h3>Reglas y referencias</h3><p>Paleta cuero sénior en frontón de 36 m. El bote previo debe hacerse detrás de la raya de 33 m. Tras el frontis, el primer bote debe quedar entre las rayas de falta y pasa, sin tocarlas. Si se resta de aire, no se juzga ese bote. Una falta cuesta el tanto. La primera pasa permite repetir el saque. En competición se usa casco protector.</p>
+<p><a target="_blank" rel="noopener" href="https://fepelota.com/wp-content/uploads/2020/07/3-4-5_ANEXOS_REGLAMENTO-1.pdf#page=2">Distancias de la Federación Española de Pelota</a><br><a target="_blank" rel="noopener" href="https://fepelota.com/wp-content/uploads/2020/07/REGLAMENTO_GENERAL_aprobado_CSD_2012-2.pdf#page=8">Reglamento general, artículos 42 y 44</a><br><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=neqw4GFbrUI">Golpeos básicos con pala y paleta</a></p>
+<p>Este saque de derecha es una reconstrucción animada pendiente de revisión por un monitor. Las velocidades y los gestos son orientativos. Los pasos y los tiempos ilustran una ejecución posible. El frontón se inspira en el del Grupo Covadonga de Gijón.</p></dialog>
+<script type="module" src="app.js"></script></body></html>
