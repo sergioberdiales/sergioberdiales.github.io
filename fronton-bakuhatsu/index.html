@@ -7,8 +7,35 @@ body{display:grid;place-items:center;font-family:Arial,sans-serif}
 canvas{display:block;width:min(100vw,177.77778vh);height:auto;max-height:100vh;outline:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #rotate{display:none}#access{position:fixed;left:-10000px}
 @media (orientation:portrait){canvas{width:100vw}#rotate{display:block;position:absolute;bottom:10vh;color:white;font-size:16px;text-align:center;padding:1em;line-height:1.55}}
+body{position:fixed;inset:0;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;justify-content:center;align-items:center}
+canvas{flex:none}
+#pad{display:none;box-sizing:border-box;align-items:stretch;width:100%;padding:5px 10px 7px;gap:8px;flex:none;background:#06132a;border-top:2px solid #26476e;touch-action:none;-webkit-touch-callout:none}
+#pad.show{display:flex}
+#pad button{appearance:none;min-width:0;flex:1;background:#12375b;color:white;border:2px solid #50dfff;border-radius:14px;box-shadow:inset 0 -4px #0004;font:900 clamp(12px,2.4vw,18px) Arial,sans-serif;touch-action:none;padding:0;-webkit-tap-highlight-color:transparent}
+#pad .arrow{font-size:30px}
+#pad .hit{flex:1.55;background:#ffdb34;color:#07132c;border-color:#fff193}
+#pad .auto{flex:1.6;border-color:#6681a2;color:#bfd6f1;background:#0a1a36;font-size:13px;margin:0 3vw}
+#pad .auto[aria-pressed=true]{color:#52f6dc;border-color:#36cbb6}
+#pad .red{border-color:#ff7356;background:#652539}
+#pad .red.hit{background:#ff7052;color:#150c17}
+#pad button.down{color:#031324;background:white;transform:translateY(2px);box-shadow:none}
+#pad.duo{gap:4px;padding-inline:5px}
+#pad.duo button{font-size:clamp(10px,2vw,15px)}
+#pad.duo .arrow{font-size:24px}
+#pad.duo .hit{flex:1.3}
+#pad.duo .red:first-of-type{margin-left:4px}
+#pad.duo button:nth-child(6){margin-left:10px}
+#pad:not(.duo) .red,#pad.duo .auto{display:none}
+@media(orientation:portrait){#rotate{bottom:1vh;font-size:13px;padding:3px}#pad.duo{display:grid;grid-template-columns:repeat(4,1fr)}#pad.duo button:nth-child(6){margin-left:0}}
 </style></head>
 <body><canvas width="1600" height="900" tabindex="0" role="application" aria-label="Frontón Bakuhatsu. Elige modo con las flechas y pulsa Intro. H para ver cómo jugar."></canvas>
+<div id="pad" aria-label="Mandos táctiles">
+<button data-k="l0" class="arrow" aria-label="J1 izquierda">◀</button><button data-k="r0" class="arrow" aria-label="J1 derecha">▶</button>
+<button class="auto" aria-pressed="true">AUTO · SÍ</button>
+<button data-k="j0">Salta</button><button data-k="h0" class="hit">Golpea</button>
+<button data-k="l1" class="red arrow" aria-label="J2 izquierda">◀</button><button data-k="r1" class="red arrow" aria-label="J2 derecha">▶</button>
+<button data-k="j1" class="red">Salta</button><button data-k="h1" class="red hit">Golpea</button>
+</div>
 <div id="access" aria-live="polite"></div><div id="rotate">Gira la pantalla para jugar en horizontal</div>
 <script>
 'use strict';
@@ -38,6 +65,7 @@ function transition(s){state=s;focus=0;release();if(s==='menu')announce('Menú p
 function player(i){return {i,x:i===server?867:1160,h:0,v:0,vy:0,walk:0,action:0,try:0,cool:0,dir:-1,reach:0,aim:0,charge:0,botLag:0,target:0,smash:false,air:0}}
 function start(m){mode=m;score=[0,0];server=0;best=0;sim=0;prepare();tone(320,680,.19)}
 function prepare(){
+ 
  transition('ready');players=[player(0),player(1)];turn=server;count=0;
  phase=score[0]+score[1]===0?2.45:1.04;freeze=shake=flash=0;particles=[];rings=[];tags=[];history=[];
  ball={x:780,h:575,v:0,vy:0,g:G,bounce:0,fire:false,out:false,serve:true,landing:780,age:0};
@@ -84,7 +112,7 @@ function bot(p){
 }
 function strike(p,aim,manual){
  let b=ball,dy=b.h-p.h,dx=b.x-p.x;
- let jump=p.h>50,perfect=manual&&Math.abs(dx)<93&&dy>28&&dy<212;
+ let jump=p.h>50,perfect=manual&&Math.abs(dx)<(touch&&(p.i===0||mode===2)?145:93)&&dy>28&&dy<(touch?230:212);
  let fire=perfect||jump&&manual,reverse=fire&&b.fire;
  p.dir=dx>30?1:-1;p.aim=clamp(Math.atan2(107-dy,Math.max(32,Math.abs(dx))),-1.24,1.24);
  p.action=.33;p.cool=.28;p.try=0;p.reach=Math.min(1,Math.abs(dx)/114);p.charge=0;
@@ -104,6 +132,12 @@ function strike(p,aim,manual){
 }
 function updatePlayer(p,dt){
  p.botLag-=dt;let cpu=p.i===1&&mode===1,m=cpu?bot(p):controls(p.i);
+ const mobile=touch&&!cpu;
+ if(mobile&&mode===1&&assist&&!m.dir&&turn===p.i&&!ball.serve&&ball.age>.14){
+  const target=ball.bounce?ball.x:ball.landing+55;
+  m.aim=0;
+  if(Math.abs(target-p.x)>34)m.dir=Math.sign(target-p.x);
+ }
  p.action=Math.max(0,p.action-dt);p.cool=Math.max(0,p.cool-dt);p.try=Math.max(0,p.try-dt);
  let speed=cpu?[456,596,742][level]:710;
  p.v=m.dir*speed;p.x=clamp(p.x+p.v*dt,98,1502);
@@ -112,12 +146,14 @@ function updatePlayer(p,dt){
  p.vy-=1880*dt;p.h+=p.vy*dt;
  if(p.h<0){if(p.vy<-300){burst(p.x,F,white,5,.5);tone(93,39,.14,.08)}p.vy=p.h=0}
  if(p.action<=.04)p.dir=ball.x>p.x+50&&!ball.out&&turn===p.i?1:-1;
- if(m.press&&p.cool<=0){p.try=cpu&&p.mistime?.087:.165;p.action=.195;p.aim=-.35;p.reach=.8;p.cool=cpu&&p.mistime?.46:.22}
+ if(m.press&&(p.cool<=0||mobile&&p.cool<.12)){p.try=mobile?.32:cpu&&p.mistime?.087:.165;p.action=.195;p.aim=-.35;p.reach=.8;p.cool=cpu&&p.mistime?.46:.22}
  let dy=ball.h-p.h,dx=ball.x-p.x;
- let safe=m.held&&!cpu&&p.cool<=0;
+ if(!m.held||m.press)p.usedHold=false;
+ let safe=m.held&&!cpu&&p.cool<=0&&!p.usedHold;
  p.charge=safe?1:0;
- if(turn===p.i&&!ball.out&&(p.try>0||safe)&&dy>=-13&&dy<=(safe?190:222)&&Math.abs(dx)<=(safe?123:152)){
- strike(p,m.aim??m.dir,cpu?p.botFire:p.try>.099);
+ if(turn===p.i&&!ball.out&&(p.try>0||safe)&&dy>=(mobile?-28:-13)&&dy<=(mobile?228:safe?190:222)&&Math.abs(dx)<=(mobile?164:safe?123:152)){
+ if(mobile&&mode===1&&assist&&m.held)p.usedHold=true;
+ strike(p,m.aim??m.dir,cpu?p.botFire:p.try>(mobile?.15:.099));
  }
 }
 function updateBall(dt){
@@ -428,12 +464,16 @@ function helpPanel(){
  ['3','Alternad antes del segundo bote. El aro marca el primero.']
  ].entries()){let y=266+n*48;label(t[0],x-34,y,31,gold);label(t[1],x,y,27,white,'left','bold',905)}
  slice(310,412,978,179,'#102953',17);
- for(let [i,row] of [['','MOVER','SALTAR','GOLPEAR'],['J1','A   D','W','ESPACIO'],['J2','←   →','↑','INTRO']].entries()){
+ if(touch){
+ label('AUTO mueve a tu jugador en solitario.',800,449,34,gold,'center','bold',910);
+ label('Toca AUTO para cambiar a movimiento manual.',800,501,32,white,'center','bold',910);
+ label('Pulsa las flechas para tomar el control en cualquier momento.',800,550,30,white,'center','bold',910);
+ }else for(let [i,row] of [['','MOVER','SALTAR','GOLPEAR'],['J1','A   D','W','ESPACIO'],['J2','←   →','↑','INTRO']].entries()){
  row.forEach((v,j)=>label(v,[395,612,863,1132][j],448+i*53,i?30:22,i?team[i-1]:'#aecbf8','center',i?'strong':'bold'))
  }
  label('Mantén el golpe para devolver o pulsa en el momento justo para lanzar fuego.',800,628,25,white,'center','bold',950);
  label('Derecha para una corta, izquierda para una larga. Salta y golpea para rematar.',800,671,25,white,'center','bold',950);
- label('Mando  ·  Stick para moverte, A para saltar y X para golpear.',800,714,23,'#a4caf6','center','bold');
+ label(touch?'Dos jugadores  ·  Azul para J1 y rojo para J2.':'Mando  ·  Stick para moverte, A para saltar y X para golpear.',800,714,23,'#a4caf6','center','bold');
  action('VOLVER',635,750,330,66,'back',0,closePanel)
 }
 function levelPanel(){
@@ -456,7 +496,7 @@ function hud(){
  if(score[0]+score[1]===0){
  slice(404,302,792,119,'#06122cdd',19);
  label('LOS DOS GOLPEÁIS HACIA LA DERECHA',800,341,39,gold,'center','strong',745);
- label('La pala apunta al frontis automáticamente.',800,387,27,white,'center','bold',720);
+ label(touch&&mode===1&&assist?'Tu jugador se coloca solo. Mantén Golpea.':'La pala apunta al frontis automáticamente.',800,387,27,white,'center','bold',720);
  }else{
  label('SACA '+who(server),800,363,78,gold,'center','strong',750,12);
  label('¡Prepárate!',800,448,33,white,'center','bold',500,7)
@@ -468,7 +508,9 @@ function hud(){
  if(!touch){
  let legend=mode===2?'J1    A / D  ·  W  ·  ESPACIO                     J2    ← / →  ·  ↑  ·  INTRO':padCount?'STICK   Mover       A   Saltar       X   Golpear       START   Pausa':'A / D   Mover         W   Saltar         ESPACIO   Golpear         ESC   Pausa';
  label(legend,800,868,24,white,'center','bold',1180,4)
- }else if(state==='ready'||state==='play')touchUI();
+ }else if(state==='ready'||state==='play'){
+ label(mode===2?'J1  ·  MANDOS AZULES                 J2  ·  MANDOS ROJOS':assist?players[0].usedHold&&pressed('h0')?'Suelta Golpea para preparar el siguiente golpe':'Movimiento automático   ·   Mantén Golpea en cada turno':'Muévete con las flechas   ·   Mantén Golpea para devolver',800,867,32,white,'center','bold',1460,4)
+ }
  if(state==='play'){
  let t=ball.out?'AL FRONTIS':mode===1&&turn===1?'TURNO CPU':ball.serve?'¡GOLPEA!':ball.bounce?'¡DEVUELVE!':'TURNO '+who(turn);
  slice(667,139,266,48,'#041127de',10);label(t,800,165,27,ball.out?white:team[turn])
@@ -486,13 +528,46 @@ function endPanel(){
  label('Mejor racha del partido   ·   '+best+' golpes',800,414,27,white,'center','bold');
  action('REVANCHA',558,480,464,80,'retry',0,()=>start(mode));action('MENÚ',558,582,464,80,'home',1,()=>transition('menu'))
 }
-function touchUI(){
- for(let i=0;i<mode;i++)for(let j=0;j<4;j++){
- let x=mode===1?[100,257,1328,1495][j]:[91,239,470,626][j]+i*880,y=794,key=['l','r','j','h'][j]+i;
- let on=pressed(key);ellipse(x,y,69,69,on?team[i]:'#041332a9');c.beginPath();c.arc(x,y,68,0,TAU);c.strokeStyle=team[i];c.lineWidth=4;c.stroke();
- icon(['left','right','jump','hit'][j],x,y,on?ink:white,1.56);zone(x-73,y-85,146,180,null,-1,key)
- }}
+const pad=document.getElementById('pad'),autoBtn=pad.querySelector('.auto'),padsUI=[...pad.querySelectorAll('[data-k]')];
+const tactile=navigator.maxTouchPoints>0||matchMedia('(any-pointer: coarse)').matches;
+touch=tactile;if(touch)level=0;
+let assist=true,lastLayout='',dirty=true;
+function resizePad(){
+ const active=touch&&['ready','play','point'].includes(state);
+ const layout=active?String(mode):'off';
+ if(layout===lastLayout&&!dirty)return;
+ lastLayout=layout;dirty=false;
+ const view=window.visualViewport;
+ document.body.style.height=Math.floor(Math.min(innerHeight,view?.height||innerHeight))+'px';
+ const css=getComputedStyle(document.body);
+ const width=document.body.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+ const height=document.body.clientHeight-parseFloat(css.paddingTop)-parseFloat(css.paddingBottom);
+ const strip=active?(mode===2&&height>width?126:clamp(Math.round(height*.215),62,94)):0;
+ pad.classList.toggle('show',active);pad.classList.toggle('duo',mode===2);
+ pad.style.height=strip+'px';
+ const h=Math.min(height-strip,width*9/16);
+ canvas.style.height=Math.floor(h)+'px';canvas.style.width=Math.floor(Math.min(width,h*(active?2.16:16/9)))+'px';
+}
+function changed(){dirty=true;resizePad()}
+addEventListener('resize',changed);window.visualViewport?.addEventListener('resize',changed);
+addEventListener('orientationchange',()=>{release();changed()});
+function paintPad(){for(const el of padsUI)el.classList.toggle('down',pressed(el.dataset.k))}
+autoBtn.addEventListener('click',()=>{assist=!assist;autoBtn.setAttribute('aria-pressed',String(assist));autoBtn.textContent=assist?'AUTO · SÍ':'AUTO · NO';click()});
+pad.addEventListener('contextmenu',e=>e.preventDefault());
+pad.addEventListener('pointerdown',e=>{
+ const k=e.target.dataset.k;if(!k)return;
+ e.preventDefault();initAudio();pad.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,k);if(state==='play')taps.add(k);paintPad()
+});
+pad.addEventListener('pointermove',e=>{
+ const from=pointers.get(e.pointerId);
+ if(!from||!['l','r'].includes(from[0]))return;
+ const k=document.elementFromPoint(e.clientX,e.clientY)?.dataset.k;
+ if(k&&k[1]===from[1]&&['l','r'].includes(k[0])){pointers.set(e.pointerId,k);paintPad()}
+});
+for(const evt of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(evt,e=>{pointers.delete(e.pointerId);paintPad()});
 function render(){
+ resizePad();
  buttons=[];rect(0,0,W,H,ink);
  if(['menu','level'].includes(state)||state==='help'&&prev==='menu'){menu()}else game();
  if(!['menu','play','ready','point'].includes(state))buttons=[];
@@ -501,7 +576,7 @@ function render(){
 }
 
 let mx=-1,my=-1,keys=new Set(),taps=new Set(),pointers=new Map(),padKeys=new Set(),oldPad=new Set(),padCount=0,stashed;
-function release(){keys.clear();taps.clear();pointers.clear();padKeys.clear()}
+function release(){keys.clear();taps.clear();pointers.clear();padKeys.clear();paintPad()}
 function pressed(k){return keys.has(k)||padKeys.has(k)||[...pointers.values()].includes(k)}
 function hover(x,y,w,h){return Math.abs(mx-x)<w/2&&Math.abs(my-y)<h/2}
 function hit(x,y){return buttons.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)}
@@ -528,7 +603,7 @@ function mapKey(k){
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return;
  let k=e.code;if(!mapKey(k)&&!['ArrowDown','KeyP','Escape','KeyM','KeyF','KeyH'].includes(k))return;
- e.preventDefault();if(e.repeat)return;initAudio();touch=false;
+ e.preventDefault();if(e.repeat)return;initAudio();touch=tactile;
  if(k==='KeyM'){soundToggle();return}if(k==='KeyF'){fullscreen();return}
  if(k==='Escape'||k==='KeyP'){back();return}
  if(state==='menu'&&k==='KeyH'){help();render();return}
@@ -547,7 +622,7 @@ canvas.addEventListener('pointermove',e=>{
  if(b&&b.idx>=0&&e.pointerType==='mouse')focus=b.idx
 });
 canvas.addEventListener('pointerdown',e=>{
- e.preventDefault();canvas.focus();initAudio();let b=coords(e);if(e.pointerType==='touch')touch=true;
+ e.preventDefault();canvas.focus();initAudio();let b=coords(e);if(e.pointerType==='touch'&&!touch){touch=true;level=0}
  if(b?.key){canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,b.key);if(state==='play')taps.add(b.key);return}
  if(b){click();b.fn();render()}
 });
@@ -565,7 +640,7 @@ function pads(){
  let values={l:b(14)||axis<-.38,r:b(15)||axis>.38,j:b(0),h:b(2)||b(7),u:b(12)||vert<-.55,d:b(13)||vert>.55,p:b(9),b:b(1)};
  for(let k in values)if(values[k]){
  let key=k+i;now.add(key);let edge=!oldPad.has(key);
- if(edge){initAudio();touch=false}
+ if(edge){initAudio();touch=tactile}
  if(edge&&(k==='p'||k==='b')){back();continue}
  if(['ready','play','point'].includes(state)){padKeys.add(key);if(edge&&state==='play')taps.add(key)}
  else if(edge){if(k==='u'||k==='d')choose(k==='d'?1:-1);if(k==='j'||k==='h')activate()}
@@ -574,7 +649,7 @@ function pads(){
 }
 let last=0,acc=0;
 function frame(time){
- let dt=last?Math.min(.075,(time-last)/1000):0;last=time;clock+=dt;acc+=dt;pads();
+ let dt=last?Math.min(.075,(time-last)/1000):0;last=time;clock+=dt;pads();acc+=dt*(touch&&state==="play"?(mode===1?[.72,.87,1][level]:.86):1);
  while(acc>=1/120){step(1/120);acc-=1/120}
  render();requestAnimationFrame(frame)
 }
