@@ -97,7 +97,6 @@ function arena(){
  front(grad(0,0,0,H*.7,'#06312b','#167359'),x0,0,x1,10,36);
  for(let y of [.05,9.95])front(gold,x0,y,x1,y+.05,36);
  for(let x=x0;x<x1;x+=1.6)front('#002d282d',x,0,x+.012,10,36);
- planeText('GRUPO COVADONGA',[.6,2.92,36],[-1,0,0],up,.5,'#fff5cf86');
  }
  if(eye[0]>x0&&!(M>.9&&eye[2]<0)){
  let shade=grad(W*.06,-H*.02,W*.98,H*.64,'#174637','#28735d','#1b5747','#163e36');
@@ -114,8 +113,9 @@ function arena(){
  }
  side('#fff4ce',32.97,0,33.03,1.05);
  planeText('SAQUE',[x0,1.37,33],north,up,.195,cream);
- poly('#ee4433',[x0,8.65,16],[x0,7.88,12],[x0,7.05,16]);
- poly(cream,[x0,8.4,15.77],[x0,7.88,12.86],[x0,7.31,15.77]);
+ const pennantCenter=(0+36)/2;
+ poly('#ee4433',[x0,8.65,pennantCenter+2],[x0,7.88,pennantCenter-2],[x0,7.05,pennantCenter+2]);
+ poly(cream,[x0,8.4,pennantCenter+1.77],[x0,7.88,pennantCenter-1.14],[x0,7.31,pennantCenter+1.77]);
  }
  if(M<.1&&eye[1]<11){
  for(let z=0;z<=36;z+=3){
