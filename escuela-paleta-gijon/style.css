@@ -143,3 +143,11 @@ body:has(#detail[open]){overflow:hidden}
 @media(max-width:800px){#sound{width:37px}}
 @media(max-width:385px){.tools .glass{gap:5px}.tools .group>.glass{padding-inline:7px}.tools{gap:5px}}
 @media(max-width:345px){.tools .group>.glass>i:first-child{display:none}}
+#sample{width:430px;padding:20px}
+#sample .detailHeading{padding:0}
+#sampleTitle{font-size:clamp(25px,7vw,34px);margin:0}
+#sample p{color:#375149;font-size:15px}
+#sampleClose{background:#e5ebe3}
+#pickClip{width:100%;margin-top:16px;background:#0b4036;color:white;border-radius:10px;height:44px}
+#sample .buttons{margin-top:15px}
+#sample .buttons button:disabled{opacity:.48;cursor:default}

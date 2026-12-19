@@ -1,4 +1,4 @@
-import {soundboard} from './audio.js'
+import {soundboard} from './audio.js?v=5'
 import {opts,resize,render,approachAngle,inspect} from './view.js'
 import {example,markers,bounds,end,hit,clamp,stops,plant,recover,wall,bounce} from './motion.js'
 const $=s=>document.getElementById(s),icons={
@@ -21,7 +21,7 @@ const $=s=>document.getElementById(s),icons={
 function svg(i){return '<svg viewBox="0 0 24 24" fill="'+(['back','next','play','pause'].includes(i)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'}
 document.querySelectorAll('i').forEach(i=>i.innerHTML=svg(i.dataset.i))
 const sounds=$('sound')?soundboard($('sound'),svg):{unlock(){},cross(){}}
-let guided=false,goal=end,t=hit,rate=.5,playing=false,initial=true,loop=0,phase=4,dirty=true,last=0,trial=false;
+let guided=false,goal=end,t=0,rate=.5,playing=false,initial=true,loop=0,phase=0,dirty=true,last=0,trial=false;
 const phases=[
  ['Posición y empuñadura','Flexiona las rodillas. Sujeta el mango con la derecha y la pelota con la izquierda, con las manos separadas. Mira al frontis.'],
  ['Aproximación','Empieza con pasos cortos y gana ritmo. Llega al apoyo derecho con espacio para botar detrás de la raya.'],
@@ -43,11 +43,16 @@ const moments={
 }
 function showMoments(parent,i){
  parent.querySelector('.moments')?.remove();
- if(!moments[i]&&i!==0)return;
+ if(!moments[i]&&i!==0&&i!==4)return;
  const group=document.createElement('div');group.className='moments';
  if(i===0){
   let b=document.createElement('button');b.innerHTML=svg('orbit')+'Ver paleta y agarre';
   b.setAttribute('aria-haspopup','dialog');b.onclick=openDetail;group.append(b)
+ }
+ if(i===4){
+  const b=document.createElement('button');b.innerHTML=svg('volume')+'Sonido del golpe';
+  b.setAttribute('aria-haspopup','dialog');b.onclick=()=>{stop();$('sample').showModal()};
+  group.append(b)
  }
  for(const [name,time] of moments[i]||[]){
   let b=document.createElement('button');b.textContent=name+' · '+fmt(time)+' s';
@@ -180,7 +185,7 @@ $('compare').onclick=()=>compare(opts.compare?'':'cerca');$('near').onclick=()=>
 function expand(){let expanded=document.body.classList.toggle('expanded');$('full').innerHTML=svg(expanded?'shrink':'full');$('full').title=expanded?'Reducir visor':'Ampliar visor';$('full').setAttribute('aria-label',$('full').title)}
 $('full').onclick=expand;$('help').onclick=()=>{stop();$('about').showModal()};$('close').onclick=()=>$('about').close();
 document.onkeydown=e=>{
- if($('about').open||$('detail').open)return;
+ if($('sample').open||$('about').open||$('detail').open)return;
  if(opts.example){if(e.key==='Escape')exitExam();return}
  if(e.key==='Escape'){if(menu)closeMenu();else if(document.body.classList.contains('expanded'))expand();return}
  if(e.key===' '&&(!e.target.matches('button')||e.target.matches('.phase>button'))){e.preventDefault();start()}
@@ -303,10 +308,35 @@ piece.onpointermove=e=>{
 piece.onlostpointercapture=()=>drag=null;
 new ResizeObserver(refreshPiece).observe(piece);
 
-// Direct links to the two views. The normal lesson still opens at impact.
+// Direct links to the two views. The lesson starts before the approach.
 function openLinkedView(){
  if(location.hash!=='#agarre'&&location.hash!=='#paleta')return;
  stop();if(!detail.open)detail.showModal();showPiece(location.hash==='#agarre')
 }
 window.addEventListener('hashchange',openLinkedView);
 openLinkedView()
+
+const note=$('clipStatus'),file=$('clip');
+function sampleState(msg){
+ note.textContent=msg||(sounds.custom()?'Grabación guardada en este navegador.':'Se usa el sonido recreado.');
+ $('originalClip').disabled=!sounds.custom()
+}
+sampleState();
+$('sampleClose').onclick=()=>$('sample').close();
+$('pickClip').onclick=()=>file.click();
+$('listenClip').onclick=()=>sounds.preview();
+$('originalClip').onclick=()=>{sounds.reset();sampleState()};
+file.onchange=async()=>{
+ const selected=file.files[0];if(!selected)return;
+ file.value='';
+ if(selected.size>12*1024*1024){sampleState('Elige un audio de menos de 12 MB.');return}
+ const buttons=$('sample').querySelectorAll('button:not(#sampleClose)');
+ buttons.forEach(b=>b.disabled=true);
+ note.textContent='Buscando el impacto…';
+ let msg;
+ try{
+  const saved=await sounds.load(selected);
+  if(!saved)msg='Grabación activa solo durante esta sesión.'
+ }catch{msg='No se detectó un golpe claro. Prueba con un MP3 o WAV corto.'}
+ buttons.forEach(b=>b.disabled=false);sampleState(msg)
+};
