@@ -1,4 +1,4 @@
-import {viewer} from './motor.js?v=ruinas7';
+import {viewer} from './motor.js?v=ruinas8';
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q));
 const view=$('#view'),wrap=$('main'),range=$('#range');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -232,7 +232,7 @@ resize()
 new ResizeObserver(()=>{resize();split(portion)}).observe(wrap)
 
 try{
- paint=await viewer(view,'./assets/Inmaculada-1936-blender.glb','./assets/entorno-1936.bin?v=calles5','./assets/Inmaculada-1936.glb')
+ paint=await viewer(view,'./assets/Inmaculada-1936-blender.glb?v=ruinas8','./assets/entorno-1936.bin?v=calles5','./assets/Inmaculada-1936.glb')
  if(!paint.street)$('#district').hidden=true
  $('#load').hidden=true
  draw()

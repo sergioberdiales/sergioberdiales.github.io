@@ -21,8 +21,8 @@ select{max-width:29vw;height:44px;border:0;background:transparent;color:inherit;
 </style></head>
 <body>
 <header><div><small>Gijón · Agosto de 1936</small><h1>La Inmaculada</h1></div>
-<nav><a id="open" href="./assets/galeria/conjunto.webp" target="_blank" rel="noopener">Ver a tamaño real</a><a href="./comparar.html">Explorar en 3D</a></nav></header>
-<main><img id="frame" src="./assets/galeria/conjunto.webp" alt="Vista del conjunto"><span id="flash" hidden>Cargando…</span></main>
+<nav><a id="open" href="./assets/galeria/conjunto.webp?v=ruinas8" target="_blank" rel="noopener">Ver a tamaño real</a><a href="./comparar.html">Explorar en 3D</a></nav></header>
+<main><img id="frame" src="./assets/galeria/conjunto.webp?v=ruinas8" alt="Vista del conjunto"><span id="flash" hidden>Cargando…</span></main>
 <footer><div aria-live="polite"><div class="counter" id="counter"></div><h2 id="title"></h2></div>
 <aside><button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <select aria-label="Elegir vista"></select>
@@ -39,7 +39,7 @@ function show(i){
  $('#flash').hidden=false;$('#flash').textContent='Cargando…'
  img.onload=()=>$('#flash').hidden=true
  img.onerror=()=>$('#flash').textContent='No se ha podido cargar la imagen.'
- img.alt=name;img.src='./assets/galeria/'+file.toLowerCase().replace('ó','o')+'.webp'
+ img.alt=name;img.src='./assets/galeria/'+file.toLowerCase().replace('ó','o')+'.webp?v=ruinas8'
  $('#open').href=img.src
  $('#title').textContent=name;$('#counter').textContent='Blender · '+no(current+1)+' / 13'
  sel.value=String(current)

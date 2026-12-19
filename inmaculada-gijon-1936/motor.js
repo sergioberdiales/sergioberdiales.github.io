@@ -24,8 +24,9 @@ async function mesh(url){
 export async function viewer(canvas,url,streetURL,previousURL){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'low-power'});
  const compact=!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<8192||matchMedia('(pointer:coarse)').matches||innerWidth<740;
- if(compact&&url.endsWith('Inmaculada-1936-blender.glb')&&'DecompressionStream' in window){
-  url=new URL('./ruinas-movil.bin',new URL(url,location.href)).href;
+ const source=new URL(url,location.href);
+ if(compact&&source.pathname.endsWith('/Inmaculada-1936-blender.glb')&&'DecompressionStream' in window){
+  url=new URL('./ruinas-movil.bin'+source.search,source).href;
  }
  const [school,street,previous]=await Promise.all([
   mesh(url),streetURL&&mesh(streetURL).catch(e=>{console.warn('Entorno',e);return null}),
