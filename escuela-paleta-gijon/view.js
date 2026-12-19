@@ -1,6 +1,6 @@
-import {grain,grainWidth,grainHeight,grainDensity} from './equipment.js'
+import {grain,grainWidth,grainHeight,grainDensity} from './equipment.js?v=7'
 import {pose,ballAt,steps,radius,batLength,heel,recover,plant,bounce,release,hit,wall,end,rad,up,unit,add,sub,cross,dot,mul,len,cos,sin,right,forward,lerp,clamp,ease,mix,PI,min,max,abs} from './motion.js'
-import {athlete} from './player.js?v=6'
+import {athlete} from './player.js?v=7'
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d',{alpha:false}),model=document.createElement('canvas'),ctx=model.getContext('2d');
 const light=unit([.65,1.4,-.54]),origin=[0,0,0],left=-4.4,cream='#fff0c8',gold='#ffd158',ink='#143a3b';
 let W,H,dpr,F,eye,R,U,D,M,ymid,points=[],cache,zbuf,rgba,aw,ah;
@@ -46,7 +46,8 @@ function line(col,w,pts,fn=proj){
 function grad(x,y,u,v,...cols){let a=g.createLinearGradient(x,y,u,v);cols.forEach((s,i)=>a.addColorStop(i/(cols.length-1),s));return a}
 function oval(x,y,r,h,c,angle=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,r,h,angle,0,2*PI);g.fill()}
 function planeText(text,o,x,y,size,color,weight='bold'){
- let a=proj(o),b=proj(add(o,x,size)),c=proj(add(o,y,size));if(a[2]<.2||b[2]<.2||c[2]<.2)return;
+ let a=proj(o),b=proj(add(o,x,size)),c=proj(add(o,y,size));if(a[2]<.34||b[2]<.34||c[2]<.34)return;
+ if(max(Math.hypot(b[0]-a[0],b[1]-a[1]),Math.hypot(c[0]-a[0],c[1]-a[1]))>max(96,H*.22))return;
  g.save();g.transform((b[0]-a[0])/100,(b[1]-a[1])/100,(a[0]-c[0])/100,(a[1]-c[1])/100,...a.slice(0,2));g.font=weight+' 100px Arial';g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(text,0,0);g.restore()
 }
 const east=[1,0,0],north=[0,0,-1];

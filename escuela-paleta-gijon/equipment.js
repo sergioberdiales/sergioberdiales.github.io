@@ -73,7 +73,7 @@ function grippingHand(level){
    const dy=h*sin(a),b=angle*PI/180;
    row.push(point(x+w*cos(a),y+dy*cos(b),z+dy*sin(b)))
   }
-  join(prev,row,0xdc9064);prev=row
+  join(prev,row,0xe3aa83);prev=row
  }
  // A transported frame follows each curl. The end pads taper around the far side.
  function digit(keys,ref,paint,thumb=false){
@@ -109,11 +109,11 @@ function grippingHand(level){
    [17,y+a*.3,-25.1+dist,r],[7,y+a*.6,-27-e+dist,r*.98],[-4,y+a*.75,-25.6-e+dist,r*1.03],
    [-14,y+a,-20.4-e+dist,r],[-21.4-e,y+a,-12,r*.98],[-24.6-e,y+a,-2,r*.92],
    [-23-e,y+a,tip*.67,r*.87],[-21-e,y+a,tip,r*.64],[-17-e,y+a,tip+3.4,0]],
-   [0,1,0],i===0?0xde9164:0xe4996d)
+   [0,1,0],i===0?0xe0a47d:0xe2a782)
  }
  digit([[0,-28,48,13],[-9,-10,46,19],[-15,7,38,19.5],[-21,18,29,16],[-28,23,20,13.8],
   [-34,21,11,12.4],[-37,15,3,11.7],[-37.8,9,-3,11.4],[-37,4,-8,11.1],
-  [-35,0,-12,9.5],[-33,-3,-14,6.6],[-31,-5,-16,0]],[0,0,1],0xe69b71,true)
+  [-35,0,-12,9.5],[-33,-3,-14,6.6],[-31,-5,-16,0]],[0,0,1],0xe2a680,true)
  return mesh
 }
 const woods=[],hands=[];
