@@ -1,7 +1,7 @@
 import {equipment} from './equipment.js'
 import {PI,up,unit,add,sub,cross,dot,mul,len,cos,sin,right,forward,rad,lerp,clamp} from './motion.js'
 // The player is built from closed, elliptical cross-sections. All points stay in court coordinates.
-const cream=0xfffaf0,red=0xe52e28,maroon=0x9c131e,navy=0x152939,skin=0xd88e61,hair=0x30231f,sole=0xced3ca;
+const cream=0xf5f3ed,red=0xee5548,maroon=0xa82625,navy=0x142932,skin=0xe3aa83,hair=0x30231f,sole=0xced3ca;
 export function athlete(p,draw,ghost,hand,fast=false,detail=null){
  let {pelvis:base,neck,lat:X,axis:Y,chest,h,rot,legs,arms,gaze}=p;
  const Z=unit(cross(X,Y)),xyz=(o,x,y,z)=>(a,b,c)=>add(add(add(o,x,a),y,b),z,c);

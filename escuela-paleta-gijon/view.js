@@ -1,8 +1,8 @@
 import {grain,grainWidth,grainHeight,grainDensity} from './equipment.js'
 import {pose,ballAt,steps,radius,batLength,heel,recover,plant,bounce,release,hit,wall,end,rad,up,unit,add,sub,cross,dot,mul,len,cos,sin,right,forward,lerp,clamp,ease,mix,PI,min,max,abs} from './motion.js'
-import {athlete} from './player.js'
+import {athlete} from './player.js?v=6'
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d',{alpha:false}),model=document.createElement('canvas'),ctx=model.getContext('2d');
-const light=unit([.8,1.12,-.36]),origin=[0,0,0],left=-4.4,cream='#fff0c8',gold='#ffd158',ink='#143a3b';
+const light=unit([.65,1.4,-.54]),origin=[0,0,0],left=-4.4,cream='#fff0c8',gold='#ffd158',ink='#143a3b';
 let W,H,dpr,F,eye,R,U,D,M,ymid,points=[],cache,zbuf,rgba,aw,ah;
 export const opts={az:66,el:12,zoom:1,view:'auto',hand:1,ball:true,racket:true,steps:true,turn:false,labels:true,compare:''};
 export function resize(){
@@ -54,7 +54,7 @@ function arena(){
  let x0=left,x1=7.4,sky=grad(0,0,0,H,'#0e3331','#577e73');
  g.fillStyle=sky;g.fillRect(0,0,W,H);
  const floor=(c,x,z,r,b,y=.001)=>poly(c,[x,y,z],[r,y,z],[r,y,b],[x,y,b]);
- let ground=grad(0,.14*H,.32*W,H,'#405f50','#65856a','#719478','#507665');
+ let ground=grad(.07*W,.13*H,.77*W,H,'#3c5950','#6c8b7b','#78998a','#526d64');
  floor(ground,x0,0,x1,36);
  floor('#4b736850',x0,0,x0+1.4,36);
  floor('#9c7156',5.6,0,x1,36);
@@ -99,11 +99,11 @@ function arena(){
  planeText('GRUPO COVADONGA',[.6,2.92,36],[-1,0,0],up,.5,'#fff5cf86');
  }
  if(eye[0]>x0&&!(M>.9&&eye[2]<0)){
- let shade=grad(W*.05,-H*.1,W*.45,H*.65,'#042d27','#065240','#0e7457','#197b5a');
+ let shade=grad(W*.06,-H*.02,W*.98,H*.64,'#174637','#28735d','#1b5747','#163e36');
  side(shade,0,0,36,12);
  for(let j=0;j<36;j++){
  side('#012e2419',j,0,j+.016,10);
- if(j%3===0)poly('#ffeea40c',[x0,0,j],[x0,0,j+1.9],[x0,10,j+5.9],[x0,10,j+4])
+ if(j%3===0)poly('#eaffec08',[x0,0,j],[x0,0,j+1.9],[x0,10,j+5.9],[x0,10,j+4])
  }
  side('#002b2999',0,0,36,.068);side('#cce2b645',0,.068,36,.083);side(gold,0,10,36,10.07);
  for(let i=1;i<=10;i++){
@@ -133,24 +133,49 @@ function raster(p,ghost=false,detail=null){
   lo=min(pt[0],lo);hi=max(pt[0],hi);top=min(pt[1],top);bot=max(pt[1],bot);
   o.projection=pt;return pt
  }
+ // The original meshes are kept. Average normals on connected surfaces,
+ // but do not round creases or mix the independent rings of the equipment.
  function mesh(a,b,c,d,col){
- let pa=vertex(a),pb=vertex(b),pc=vertex(c),pd=vertex(d);
- if(pa[2]<.08||pb[2]<.08||pc[2]<.08||pd[2]<.08)return;
- let bx=c[0]-a[0],by=c[1]-a[1],bz=c[2]-a[2],dx=d[0]-b[0],dy=d[1]-b[1],dz=d[2]-b[2];
- let nx=(by*dz-bz*dy)*side,ny=bz*dx-bx*dz,nz=bx*dy-by*dx;
- let mag=nx*nx+ny*ny+nz*nz;if(mag<1e-22)return;
- let vx=observer[0]-a[0]*side,vy=observer[1]-a[1],vz=observer[2]-a[2],f=nx*vx+ny*vy+nz*vz;
- let inv=(f<0?-1:1)/Math.sqrt(mag);
- let shade=.64+.365*max(0,(nx*sun[0]+ny*sun[1]+nz*sun[2])*inv)+.08*ny*inv+.125*(1-f*inv/Math.sqrt(vx*vx+vy*vy+vz*vz))**3;
- if(detail)shade=.23+.82*shade;
- if(a[1]<.14)shade*=.87;
- let rgb=0xff000000|min(255,(col>>16)*shade)|min(255,((col>>8)&255)*shade)<<8|min(255,(col&255)*shade*1.018)<<16;
- faces.push(pa,pb,pc,pd,rgb);
- 
+  const pa=vertex(a),pb=vertex(b),pc=vertex(c),pd=vertex(d);
+  if(pa[2]<.08||pb[2]<.08||pc[2]<.08||pd[2]<.08)return;
+  const bx=c[0]-a[0],by=c[1]-a[1],bz=c[2]-a[2],dx=d[0]-b[0],dy=d[1]-b[1],dz=d[2]-b[2];
+  let nx=(by*dz-bz*dy)*side,ny=bz*dx-bx*dz,nz=bx*dy-by*dx;
+  const mag=nx*nx+ny*ny+nz*nz;
+  if(mag<1e-22)return;
+  const scale=1/Math.sqrt(mag);nx*=scale;ny*=scale;nz*=scale;
+  const verts=[pa,pb,pc,pd];
+  if(!ghost)for(const pt of verts){
+   if(pt[6]===undefined){pt[6]=nx;pt[7]=ny;pt[8]=nz}
+   else{pt[6]+=nx;pt[7]+=ny;pt[8]+=nz}
+  }
+  faces.push({verts,world:[a,b,c,d],nx,ny,nz,col});
+ }
+ function vertexTone(pt,o,nx,ny,nz,col,wood){
+  if(ghost)return [255,134,91];
+  const vx=observer[0]-side*o[0],vy=observer[1]-o[1],vz=observer[2]-o[2],iv=1/(Math.hypot(vx,vy,vz)||1);
+  const a=pt[6],b=pt[7],c=pt[8],len2=a*a+b*b+c*c;
+  // At sharp folds the face normal still wins, and two-sided trims stay lit.
+  if(len2>1e-12&&(nx*a+ny*b+nz*c)/Math.sqrt(len2)>.72){
+   const inv=1/Math.sqrt(len2);nx=a*inv;ny=b*inv;nz=c*inv;
+  }
+  let facing=(nx*vx+ny*vy+nz*vz)*iv;
+  if(facing<0){nx=-nx;ny=-ny;nz=-nz;facing=-facing;}
+  const key=max(0,nx*sun[0]+ny*sun[1]+nz*sun[2]);
+  const fill=max(0,-nx*.54+ny*.48+nz*.69);
+  const edge=(1-facing)**3;
+  const gloss=wood?.30:col===0x23505b?.60:.14;
+  const shine=key*key*(.06+gloss*edge)+.056*edge*fill;
+  let tone=.62+.29*key+.11*fill+.045*ny;
+  if(!detail)tone*=.88+.12*clamp(o[1]/.23);
+  else tone+=.055;
+  const r=(col>>16)&255,g=(col>>8)&255,b0=col&255;
+  return [min(255,r*tone*(1+.045*key)+255*shine),
+          min(255,g*tone+240*shine),
+          min(255,b0*tone*(1+.065*fill)+222*shine)];
  }
  athlete(p,mesh,ghost,side,fast,detail);
  if(!ghost&&!detail){
- paint.save();paint.globalAlpha=.38;paint.beginPath();
+ paint.save();paint.globalAlpha=.24;if(M<.25)paint.filter='blur(3px)';paint.beginPath();
  function shade(a,b,ra,rb=ra){
   const projShadow=o=>proj([side*o[0]-o[1]*sun[0]/sun[1],0,o[2]-o[1]*sun[2]/sun[1]]);
   let u=projShadow(a),v=projShadow(b);if(u[2]<.1||v[2]<.1)return;
@@ -165,7 +190,7 @@ function raster(p,ghost=false,detail=null){
  shade(add(p.grip,p.shaft,.125),p.blade,.019,.063);
  paint.fillStyle='#072c2a';paint.fill();paint.restore();
  for(let l of p.legs){let [x,y,z,k]=project([l.ankle[0],.001,l.ankle[2]-.04]);if(z<0)continue;
- paint.save();paint.translate(x,y);paint.scale(1,.37);paint.globalAlpha=clamp(1.25-l.ankle[1]*5);let q=paint.createRadialGradient(0,0,0,0,0,k*.25);q.addColorStop(0,'#00170bee');q.addColorStop(1,'#001a1500');oval(0,0,k*.25,k*.25,q);paint.restore()}
+ paint.save();paint.translate(x,y);paint.scale(1,.37);paint.globalAlpha=clamp(1.25-l.ankle[1]*5);let q=paint.createRadialGradient(0,0,0,0,0,k*.20);q.addColorStop(0,'#102b21d6');q.addColorStop(.4,'#102b2168');q.addColorStop(1,'#102b2100');oval(0,0,k*.20,k*.20,q);paint.restore()}
  }
  lo=max(0,Math.floor(lo)-2);top=max(0,Math.floor(top)-2);hi=min(span,hi+2);bot=min(height,bot+2);
  if(lo>=hi||top>=bot)return;
@@ -173,23 +198,33 @@ function raster(p,ghost=false,detail=null){
  if(!cache||aw<w||ah<h){aw=model.width=max(aw||0,w+80);ah=model.height=max(ah||0,h+80);cache=ctx.createImageData(aw,ah);rgba=new Uint32Array(cache.data.buffer);zbuf=new Float32Array(aw*ah)}
  rgba.fill(0,0,aw*h);zbuf.fill(0,0,aw*h);
  const material=ghost?null:grain();
- function tri(a,b,c,rgb){
+ function tri(a,b,c,ac,bc,cc){
  let x=a[0],y=a[1],dx=b[0]-x,dy=b[1]-y,ex=c[0]-x,ey=c[1]-y,det=dx*ey-dy*ex;if(abs(det)<.01)return;
  let l=max(0,Math.ceil(min(x,b[0],c[0]))),r=min(w-1,Math.floor(max(x,b[0],c[0]))),t=max(0,Math.ceil(min(y,b[1],c[1]))),f=min(h-1,Math.floor(max(y,b[1],c[1])));
  let du=ey/det,dv=-dy/det;
  const wood=a[4]!==undefined&&material;
+ const ar=ac[0],ag=ac[1],ab=ac[2],br=bc[0]-ar,bg=bc[1]-ag,bb=bc[2]-ab,cr=cc[0]-ar,cg=cc[1]-ag,cb=cc[2]-ab;
+ const za=a[2],zb=b[2]-za,zc=c[2]-za;
  for(let j=t;j<=f;j++){let i=j*aw+l,u=(l-x)*du-(j-y)*ex/det,v=(l-x)*dv+(j-y)*dx/det;
  for(let k=l;k<=r;k++,i++,u+=du,v+=dv){if(u<-.00001||v<-.00001||u+v>1.00001)continue;
- let z=a[2]+(b[2]-a[2])*u+(c[2]-a[2])*v;if(z>=zbuf[i]){zbuf[i]=z;
-   if(wood){
-    const q=1-u-v,tx=(a[4]*q+b[4]*u+c[4]*v)/z,ty=(a[5]*q+b[5]*u+c[5]*v)/z;
-    const gain=material[(ty|0)*grainWidth+(tx|0)]/255;
-    rgba[i]=0xff000000|((rgb&255)*gain)|(((rgb>>8)&255)*gain)<<8|(((rgb>>16)&255)*gain)<<16;
-   }else rgba[i]=rgb}}
+ const z=za+zb*u+zc*v;
+ if(z>=zbuf[i]){
+  zbuf[i]=z;let gain=1;
+  if(wood){
+   const q=1-u-v,tx=(a[4]*q+b[4]*u+c[4]*v)/z,ty=(a[5]*q+b[5]*u+c[5]*v)/z;
+   const ix=max(0,min(grainWidth-1,tx|0)),iy=max(0,min(grainHeight-1,ty|0));
+   gain=.24+.76*material[iy*grainWidth+ix]/255;
+  }
+  rgba[i]=0xff000000|min(255,(ar+br*u+cr*v)*gain)|min(255,(ag+bg*u+cg*v)*gain)<<8|min(255,(ab+bb*u+cb*v)*gain)<<16;
+ }
  }}
- for(let i=0;i<faces.length;i+=5){
- for(let j=i;j<i+4;j++){let v=faces[j];if(v[3]){v[0]=(v[0]-lo)*s;v[1]=(v[1]-top)*s;v[2]=1/v[2];v[3]=0;if(v[4]!==undefined){v[4]*=v[2];v[5]*=v[2]}}}
- tri(faces[i],faces[i+1],faces[i+2],faces[i+4]);tri(faces[i+2],faces[i+3],faces[i],faces[i+4])
+ }
+ for(const f of faces){
+  const {verts,world,nx,ny,nz,col}=f;
+  const wood=verts[0][4]!==undefined&&material;
+  const c=verts.map((pt,i)=>vertexTone(pt,world[i],nx,ny,nz,col,wood));
+  for(const vt of verts){if(vt[3]){vt[0]=(vt[0]-lo)*s;vt[1]=(vt[1]-top)*s;vt[2]=1/vt[2];vt[3]=0;if(vt[4]!==undefined){vt[4]*=vt[2];vt[5]*=vt[2]}}}
+  tri(verts[0],verts[1],verts[2],c[0],c[1],c[2]);tri(verts[2],verts[3],verts[0],c[2],c[3],c[0])
  }
  ctx.putImageData(cache,0,0,0,0,w,h);
  paint.save();if(ghost){ctx.globalCompositeOperation='source-in';ctx.fillStyle='#ff805c';ctx.fillRect(0,0,aw,ah);ctx.globalCompositeOperation='source-over';paint.globalAlpha=.52}

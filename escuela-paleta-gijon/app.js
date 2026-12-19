@@ -1,5 +1,5 @@
 import {soundboard} from './audio.js?v=5'
-import {opts,resize,render,approachAngle,inspect} from './view.js'
+import {opts,resize,render,approachAngle,inspect} from './view.js?v=6'
 import {example,markers,bounds,end,hit,clamp,stops,plant,recover,wall,bounce} from './motion.js'
 const $=s=>document.getElementById(s),icons={
  volume:'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14',
