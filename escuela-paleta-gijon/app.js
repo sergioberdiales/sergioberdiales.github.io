@@ -1,6 +1,9 @@
+import {soundboard} from './audio.js'
 import {opts,resize,render,approachAngle,inspect} from './view.js'
 import {example,markers,bounds,end,hit,clamp,stops,plant,recover,wall,bounce} from './motion.js'
 const $=s=>document.getElementById(s),icons={
+ volume:'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14',
+ mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
  quiz:'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9M8 12l3 3 5-6',
  pin:'M19 10C19 15 12 22 12 22S5 15 5 10a7 7 0 1 1 14 0M14.4 10a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 1 1 4.8 0',
  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5m0-4v.4',
@@ -17,6 +20,7 @@ const $=s=>document.getElementById(s),icons={
 }
 function svg(i){return '<svg viewBox="0 0 24 24" fill="'+(['back','next','play','pause'].includes(i)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'}
 document.querySelectorAll('i').forEach(i=>i.innerHTML=svg(i.dataset.i))
+const sounds=$('sound')?soundboard($('sound'),svg):{unlock(){},cross(){}}
 let guided=false,goal=end,t=hit,rate=.5,playing=false,initial=true,loop=0,phase=4,dirty=true,last=0,trial=false;
 const phases=[
  ['Posición y empuñadura','Flexiona las rodillas. Sujeta el mango con la derecha y la pelota con la izquierda, con las manos separadas. Mira al frontis.'],
@@ -94,6 +98,7 @@ function icon(){let msg=playing?'Pausar':'Reproducir';$('play').title=msg;$('pla
 function stop(){playing=false;trial=false;dirty=true;icon()}
 function start(){
  if(playing){stop();return}
+ sounds.unlock();
  if(opts.orbit&&t>=end)setCam(0);
  if(opts.compare){if(t>=hit||t<1.36)t=1.36;trial=true}
  else if(loop===2)t=bounds[phase];
@@ -104,8 +109,10 @@ function start(){
 function seek(n){stop();initial=false;t=opts.compare?Math.max(1.36,Math.min(hit,n)):clamp(n/end)*end;update()}
 function frame(now){
  if(playing){
+ const before=t;
  let to=trial?hit:loop===2?bounds[phase+1]:goal;
  t+=Math.max(0,Math.min(.24,(now-last)/1000))*(rate);
+ sounds.cross(before,t>=to-.000001?to:t);
  if(t>=to-.000001){if(trial||!loop){t=to;stop()}else t=loop===2?bounds[phase]:0}
  update()
  }

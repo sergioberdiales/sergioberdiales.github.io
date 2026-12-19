@@ -137,3 +137,9 @@ body:has(#detail[open]){overflow:hidden}
 #pieceHint i{color:var(--accent)}
 #pieceNote{margin:0;padding:16px 21px 20px;line-height:1.42;font-size:15px;color:#304e43}
 @media (max-height:520px){#cameras{max-height:calc(100dvh - 75px)}#spin{height:52dvh}.detailHeading{padding-block:7px}.detailSwitch{margin-bottom:8px}#detail{max-height:96dvh}#pieceNote{padding:10px 15px}}
+#sound{margin-left:auto;width:43px;padding:0;flex:none}
+#sound[aria-pressed=false]{color:#e8e8de;background:#122d2ad9}
+#full{margin-left:0;flex:none}
+@media(max-width:800px){#sound{width:37px}}
+@media(max-width:385px){.tools .glass{gap:5px}.tools .group>.glass{padding-inline:7px}.tools{gap:5px}}
+@media(max-width:345px){.tools .group>.glass>i:first-child{display:none}}

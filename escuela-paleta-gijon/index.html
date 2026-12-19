@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Frontón · El saque en paleta cuero</title>
 <meta name="theme-color" content="#092c28"><link rel="icon" href="banderin.svg">
-<link rel="preload" href="heavy.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="style.css">
+<link rel="preload" href="heavy.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="style.css?v=4">
 </head><body>
 <header><div class="brand"><img src="banderin.svg" alt="" width="43">FRONTÓN</div><span class="school">Escuela de pelota</span>
 <div class="place"><i data-i="pin"></i>Grupo Covadonga · Gijón</div>
@@ -14,6 +14,7 @@
 <div class="group"><button id="camera" class="glass" aria-expanded="false"><i data-i="camera"></i><span id="angle">Cámara 3D</span><i data-i="down"></i></button>
 <div class="pop" id="cameras" hidden></div></div>
 <div class="group"><button id="layers" class="glass" aria-expanded="false"><i data-i="layers"></i>Guías<i data-i="down"></i></button><div class="pop" id="guides" hidden></div></div>
+<button id="sound" class="glass icon" aria-label="Sonido de los impactos" aria-pressed="true"></button>
 <button id="full" class="glass icon" aria-label="Ampliar visor" title="Ampliar visor"><i data-i="full"></i></button></div>
 <div class="zooms"><button class="icon" id="plus" aria-label="Acercar"><i data-i="plus"></i></button><button class="icon" id="minus" aria-label="Alejar"><i data-i="minus"></i></button><button class="icon" id="reset" title="Restablecer cámara" aria-label="Restablecer cámara"><i data-i="reset"></i></button></div>
 <div class="playbar">
@@ -68,10 +69,10 @@
 <dialog id="about"><button id="close" class="icon" aria-label="Cerrar"><i data-i="close"></i></button>
 <div class="kicker">ESCUELA DE PELOTA</div><h2>Cómo practicar</h2>
 <p>El visor abre en el impacto. Pulsa reproducir para ver el saque desde el inicio. Activa <b>Paso a paso</b> para detener el movimiento en cada punto clave y pulsa reproducir para continuar. En las fases 4, 6 y 7 puedes alternar entre dos instantes con los botones de tiempo. Usa los botones de fotograma para afinar la posición.</p>
-<p>Gira con un dedo y acerca con dos. En el menú de repetición puedes aislar una fase. Con teclado, usa el espacio para reproducir o pausar y las flechas de izquierda y derecha para avanzar por fotogramas.</p>
+<p>El altavoz activa o silencia los impactos. El sonido recrea los dos botes, el golpe de la paleta y el del frontis. Gira con un dedo y acerca con dos. En el menú de repetición puedes aislar una fase. Con teclado, usa el espacio para reproducir o pausar y las flechas de izquierda y derecha para avanzar por fotogramas.</p>
 <h3>Qué muestran las guías</h3><p>La paleta del modelo mide 49,5 × 12,9 cm. Para ver el mango y la posición de los dedos, abre «Paleta y agarre» en la fase 1 o en el menú de cámara. La pelota tiene 47 mm de diámetro. El halo facilita su seguimiento. El amarillo marca la pelota y el naranja, la trayectoria de la paleta. Las huellas indican apoyos. Activa los giros para ver los hombros en azul y la cadera en crema.</p>
 <h3>Juzga el saque</h3><p>Observa el primer bote tras el frontis y elige «Falta», «Buena» o «Pasa». En los cinco ejemplos se supone que el bote previo es legal, el saque es el primero y nadie resta de aire.</p>
 <h3>Reglas y referencias</h3><p>Paleta cuero sénior en frontón de 36 m. El bote previo debe hacerse detrás de la raya de 33 m. Tras el frontis, el primer bote debe quedar entre las rayas de falta y pasa, sin tocarlas. Si se resta de aire, no se juzga ese bote. Una falta cuesta el tanto. La primera pasa permite repetir el saque. En competición se usa casco protector.</p>
 <p><a target="_blank" rel="noopener" href="https://fepelota.com/wp-content/uploads/2020/07/3-4-5_ANEXOS_REGLAMENTO-1.pdf#page=2">Distancias de la Federación Española de Pelota</a><br><a target="_blank" rel="noopener" href="https://fepelota.com/wp-content/uploads/2020/07/REGLAMENTO_GENERAL_aprobado_CSD_2012-2.pdf#page=8">Reglamento general, artículos 42 y 44</a><br><a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=neqw4GFbrUI">Golpeos básicos con pala y paleta</a></p>
 <p>Este saque de derecha es una reconstrucción animada pendiente de revisión por un monitor. Las velocidades y los gestos son orientativos. Los pasos y los tiempos ilustran una ejecución posible. El frontón se inspira en el del Grupo Covadonga de Gijón.</p></dialog>
-<script type="module" src="app.js"></script></body></html>
+<script type="module" src="app.js?v=4"></script></body></html>
