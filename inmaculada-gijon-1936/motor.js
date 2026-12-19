@@ -20,16 +20,32 @@ async function mesh(url){
 }
 // El entorno se monta como una segunda malla. Comparte cámara y profundidad,
 // sin alterar la geometría ni los archivos de descarga del colegio.
-export async function viewer(canvas,url,streetURL){
- const [school,street]=await Promise.all([mesh(url),streetURL&&mesh(streetURL).catch(e=>{console.warn('Entorno',e);return null})]);
- const layers=street?[school,street]:[school];
+// En el comparador se añade una versión anterior a la izquierda del deslizador.
+export async function viewer(canvas,url,streetURL,previousURL){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'low-power'});
+ const compact=!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<8192||matchMedia('(pointer:coarse)').matches||innerWidth<740;
+ if(compact&&url.endsWith('Inmaculada-1936-blender.glb')&&'DecompressionStream' in window){
+  url=new URL('./ruinas-movil.bin',new URL(url,location.href)).href;
+ }
+ const [school,street,previous]=await Promise.all([
+  mesh(url),streetURL&&mesh(streetURL).catch(e=>{console.warn('Entorno',e);return null}),
+  previousURL&&mesh(previousURL)
+ ]);
+ const layers=[school,previous,street].filter(Boolean);
  if(!gl){
   const painters=layers.map(o=>cpu(canvas,o.pos,o.color,o.uv,o.index,o.texture,o.limit));
-  const paint=(m,w,h,moving,arch=true,city=false)=>{
-   const extra=city&&painters[1];
-   const shared=painters[0](m,w,h,moving,arch,null,!!extra);
-   if(extra)extra(m,w,h,moving,true,shared);
+  const paint=(m,w,h,moving,arch=true,city=false,portion=0)=>{
+   const extra=city&&street&&painters.at(-1);
+   function side(index,more){
+    const base=painters[index](m,w,h,moving,arch,null,!!extra||more);
+    return extra?extra(m,w,h,moving,true,base,more):base;
+   }
+   if(!previous||portion<=0)return side(0,false);
+   if(portion>=1)return side(1,false);
+   const left=side(1,true),right=side(0,true);
+   const ctx=canvas.getContext('2d'),boundary=Math.round(canvas.width*portion);
+   ctx.putImageData(left.image,0,0,0,0,boundary,canvas.height);
+   ctx.putImageData(right.image,0,0,boundary,0,canvas.width-boundary,canvas.height);
   };
   paint.street=!!street;
   return paint;
@@ -83,18 +99,25 @@ export async function viewer(canvas,url,streetURL){
  let state=setup(),last;
  canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
  canvas.addEventListener('webglcontextrestored',()=>{state=setup();if(last)paint(...last)});
- function paint(m,w,h,moving,arch=true,city=false){
-  last=[m,w,h,moving,arch,city];
+ function paint(m,w,h,moving,arch=true,city=false,portion=0){
+  last=[m,w,h,moving,arch,city,portion];
   const dpr=Math.min(Math.max(1.25,devicePixelRatio),2.5,Math.sqrt(4200000/(w*h)));
   const W=Math.round(w*dpr),H=Math.round(h*dpr);
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
   gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(state.uniform,false,m);
-  for(let i=0;i<state.batches.length&&(i===0||city);i++){
-   const part=state.batches[i];
+  function render(part){
    gl.bindVertexArray(part.vao);gl.bindTexture(gl.TEXTURE_2D,part.map);
-   gl.drawElements(gl.TRIANGLES,arch?part.count:part.limit,gl.UNSIGNED_INT,0)
+   gl.drawElements(gl.TRIANGLES,arch?part.count:part.limit,gl.UNSIGNED_INT,0);
   }
+  if(previous&&portion>0){
+   const boundary=Math.round(W*portion);
+   gl.enable(gl.SCISSOR_TEST);
+   gl.scissor(0,0,boundary,H);render(state.batches[1]);
+   if(boundary<W){gl.scissor(boundary,0,W-boundary,H);render(state.batches[0])}
+   gl.disable(gl.SCISSOR_TEST);
+  }else render(state.batches[0]);
+  if(city&&street)render(state.batches.at(-1));
  }
  paint.street=!!street;
  return paint;

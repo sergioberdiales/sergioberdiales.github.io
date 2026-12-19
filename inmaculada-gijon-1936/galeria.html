@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Inmaculada · Trece vistas de 1936</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;background:#f6f3eb;color:#21332d;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:15px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+header,footer,nav,aside{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:clamp(16px,3vh,36px) 4vw}footer{padding:16px 4vw 22px}
+a,button{color:inherit;text-decoration:none;background:#fffdf6;border:1px solid #d5cec2;border-radius:12px;font:inherit;font-weight:550;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 15px;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+button:hover,a:hover{background:#e8e4da}button{padding:0 10px;min-width:44px}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+h1,h2{font:normal clamp(28px,3vw,49px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:4px 0 0}
+h2{font-size:clamp(22px,2.1vw,38px)}small,.counter{font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#964623}
+main{background:#dedcda;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}
+main img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0;touch-action:pinch-zoom pan-y}
+#flash{position:absolute;background:#fffdf5d9;color:#34443f;padding:9px 18px;font-size:13px;border-radius:18px}
+nav a:last-child{background:#21332d;border-color:#21332d;color:#fff}
+select{max-width:29vw;height:44px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+@media(max-width:720px){header{padding:16px 16px 12px}nav{gap:4px}nav a{font-size:12px;padding:0 10px}small,.counter{font-size:9px;letter-spacing:.09em}footer{padding:12px 16px 14px;align-items:center;flex-wrap:wrap}select{max-width:44vw}aside{gap:5px}h1{font-size:24px}h2{font-size:22px}}
+@media(max-width:570px){header{display:grid;gap:10px}nav{justify-content:start;gap:8px}nav a{min-height:38px}aside{width:100%;justify-content:space-between}select{max-width:60vw}footer{gap:7px}}
+@media(orientation:landscape) and (max-height:520px){header,footer{display:flex;padding:5px 16px}h1,h2{font-size:20px}button,a{min-height:36px}aside{width:auto}select{max-width:32vw;height:36px}small,.counter{display:none}}
+</style></head>
+<body>
+<header><div><small>Gijón · Agosto de 1936</small><h1>La Inmaculada</h1></div>
+<nav><a id="open" href="./assets/galeria/conjunto.webp" target="_blank" rel="noopener">Ver a tamaño real</a><a href="./comparar.html">Explorar en 3D</a></nav></header>
+<main><img id="frame" src="./assets/galeria/conjunto.webp" alt="Vista del conjunto"><span id="flash" hidden>Cargando…</span></main>
+<footer><div aria-live="polite"><div class="counter" id="counter"></div><h2 id="title"></h2></div>
+<aside><button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<select aria-label="Elegir vista"></select>
+<button id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></aside></footer>
+<script>
+const frames=[['Conjunto','El conjunto'],['Fachada','Fachada del jardín'],['Portada','Portada de la capilla'],['Capilla','Capilla y colegio'],['Contrafuertes','Ventanales y contrafuertes'],['Nave','La nave descubierta'],['Patio','El patio y la palmera'],['Torre','La torre de la escalera'],['Miradores','Fachada de los miradores'],['Frontón','El frontón'],['Corredor','Galerías porticadas'],['Campo','El campo'],['Planta','Planta general']]
+const $=q=>document.querySelector(q),sel=$('select'),img=$('#frame')
+const no=x=>String(x).padStart(2,'0')
+frames.forEach(([file,name],i)=>sel.add(new Option(no(i+1)+' · '+name,i)))
+let current=0
+function show(i){
+ current=(i+frames.length)%frames.length
+ const [file,name]=frames[current]
+ $('#flash').hidden=false;$('#flash').textContent='Cargando…'
+ img.onload=()=>$('#flash').hidden=true
+ img.onerror=()=>$('#flash').textContent='No se ha podido cargar la imagen.'
+ img.alt=name;img.src='./assets/galeria/'+file.toLowerCase().replace('ó','o')+'.webp'
+ $('#open').href=img.src
+ $('#title').textContent=name;$('#counter').textContent='Blender · '+no(current+1)+' / 13'
+ sel.value=String(current)
+}
+sel.onchange=()=>show(+sel.value)
+$('#prev').onclick=()=>show(current-1)
+$('#next').onclick=()=>show(current+1)
+document.onkeydown=e=>{if(e.target===sel)return;if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)}
+let start
+img.onpointerdown=e=>{if(e.isPrimary){start=e.clientX;img.setPointerCapture(e.pointerId)}else start=null}
+img.onpointerup=e=>{if(start!==null&&Math.abs(e.clientX-start)>49)show(current+(e.clientX<start?1:-1));start=null}
+img.ondragstart=()=>false
+show(0)
+</script></body></html>

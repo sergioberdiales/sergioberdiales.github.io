@@ -1,4 +1,4 @@
-import {viewer} from './motor.js?v=calles5';
+import {viewer} from './motor.js?v=ruinas7';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const comparison=$('#comparison');
 const canvas=$('#vista'),stage=$('#viewer'),dialog=$('#story'),spin=$('#spin'),labels=$('#labels'),hint=$('#hint');
@@ -276,7 +276,7 @@ const periodTexts=[
  'Las galerías cubiertas rodeaban la pista. Más allá de los tejados se distinguen la huerta y la torre metálica.'
 ];
 const eras=[
- {key:'',label:'Agosto de 1936',subtitle:'Ruinas del cuartel del Simancas',file:'Inmaculada-1936.glb',canvas},
+ {key:'',label:'Agosto de 1936',subtitle:'Ruinas del cuartel del Simancas',file:'Inmaculada-1936-blender.glb',canvas},
  {key:'colegio',label:'Antes de 1932',subtitle:'Recreación del colegio antes de la guerra',file:'conjunto.bin',canvas:school},
  {key:'actualidad',label:'Actualidad',subtitle:'El colegio hoy · Recreación en 3D',file:'actual.bin?v=patio24',canvas:$('#today')}
 ];

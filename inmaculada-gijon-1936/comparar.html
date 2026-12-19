@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La Inmaculada · Gijón, agosto de 1936</title>
+<meta name="theme-color" content="#f5f2ea">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1f322f;--patina:#954323;--paper:#fbf9f2;--grey:#6b685d;--rule:#d8d1c2;--pad:clamp(16px,3.55vw,72px);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none;overflow:hidden}
+body{background:radial-gradient(ellipse at 42% 37%,#fffdf7,#f4f1e9 59%,#e9e5db);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;vertical-align:middle}
+[hidden]{display:none!important}
+button{color:inherit;background:transparent;border:0;display:inline-flex;gap:7px;align-items:center;justify-content:center;cursor:pointer;font-size:14px;line-height:1.2;font-family:inherit;font-weight:550;min-height:44px;min-width:44px;border-radius:12px;padding:0 12px;transition:background .16s,color .16s;touch-action:manipulation;white-space:nowrap}
+@media(hover:hover){button:hover{background:#e8e5da}}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid #aa502d;outline-offset:3px}
+button[aria-pressed=true]{background:var(--ink);color:#fffdf6}
+header,footer,.group,.buttons,.tools,.presets,.head,.versions,.controls{display:flex;align-items:center}
+header,footer{margin:0 var(--pad);justify-content:space-between}
+header{padding:clamp(14px,3.25vh,40px) 0 14px}
+h1,h2{font:normal clamp(32px,3.4vw,60px)/1.04 Georgia,'Times New Roman',serif;letter-spacing:-.043em;margin:7px 0 0}
+.overline{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:650;letter-spacing:.155em;text-transform:uppercase;color:var(--patina)}
+.overline i{background:currentColor;height:1px;width:28px;display:inline-block}
+.head{gap:26px}
+.subtitle{padding:6px 0 6px 24px;border-left:1px solid #c5bfb3;color:var(--grey);font-size:14px;line-height:1.5}
+.subtitle b{color:var(--ink);font-weight:600;display:block}
+.buttons{gap:10px}
+.versions,.icon,.presets,.tools,.solo{background:var(--paper);box-shadow:0 3px 11px #3931230a,0 1px 2px #3029170a;border:1px solid var(--rule);border-radius:16px}
+.versions,.tools,.presets{padding:4px;gap:3px}
+.versions button[aria-pressed=true]{background:var(--patina)}
+.icon{width:46px;height:46px;border-radius:50%}
+main{position:relative;min-height:0;overflow:hidden;isolation:isolate}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+#view{cursor:grab;outline-offset:-3px}
+#view:active{cursor:grabbing}
+#view.pan{cursor:move}
+#shadow{pointer-events:none}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;padding:20px;background:#f6f3eb;font:italic 20px Georgia,serif;color:#5d5c51}
+#load:before{content:"";width:31px;height:31px;border-radius:50%;border:2px solid #d5c4ad;border-top-color:var(--patina);animation:spin 1s linear infinite}
+#load.fail:before{display:none}
+@keyframes spin{to{transform:rotate(1turn)}}
+#split{--p:50%;position:absolute;inset:0;pointer-events:none}
+#divider{position:absolute;top:0;bottom:0;width:2px;left:var(--p);translate:-50% 0;background:#fff;box-shadow:0 0 4px #1c211c70}
+#divider span{position:absolute;display:grid;place-items:center;left:50%;top:50%;translate:-50% -50%;width:43px;height:43px;background:var(--patina);border:2px solid white;color:white;border-radius:50%;box-shadow:0 2px 6px #31291750}
+#divider span svg{width:24px;height:24px}
+#range{pointer-events:auto;position:absolute;inset:0 auto 0 var(--p);translate:-50%;width:44px;cursor:ew-resize;touch-action:none}
+#range:focus-visible{outline:2px dashed var(--patina)}
+.tag{position:absolute;top:4%;padding:7px 12px;background:#24332fef;border-radius:7px;color:white;font-size:12px;font-weight:600;box-shadow:0 2px 6px #0001}
+#old{left:var(--pad)}#new{right:var(--pad);background:var(--patina)}
+footer{position:relative;flex-direction:column;gap:13px;padding:12px 0 clamp(16px,3vh,40px)}
+.controls{justify-content:space-between;width:100%;gap:8px}
+.tools button{padding:0;width:44px}
+.tools i{height:22px;width:1px;background:var(--rule);margin:0 1px}
+#solo{margin-left:7px}
+.presets{justify-content:space-between}
+.presets button{padding:0 clamp(10px,1vw,22px);min-height:47px;font-size:14px}
+.presets svg{width:22px;height:22px;stroke-width:1.45}
+.help{color:#5d615b;font-size:13px;letter-spacing:.002em;display:flex;gap:14px;align-items:center}
+.help i{width:3px;height:3px;border-radius:50%;background:#a8a095}
+#place{display:flex;align-items:center;gap:10px;overflow:hidden;white-space:nowrap}
+#no{color:var(--patina);font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
+#name{font:normal clamp(21px,1.9vw,33px)/1.2 Georgia,serif;letter-spacing:-.025em;white-space:nowrap}
+dialog{background:var(--paper);color:var(--ink);border:1px solid var(--rule);border-radius:20px;padding:30px;width:min(540px,92vw);max-height:90dvh;box-shadow:0 15px 70px #0002;user-select:text}
+dialog::backdrop{background:#11242166;backdrop-filter:blur(5px)}
+dialog p{line-height:1.52;color:#41463e}
+dialog a{color:var(--patina);text-underline-offset:3px}
+dialog h2{font-size:31px;letter-spacing:-.025em;margin-top:12px}
+dialog .close{position:absolute;top:8px;right:9px}
+dialog .source{display:block;margin:0;padding:14px 0 0;border-top:1px solid var(--rule);font-size:13px;line-height:1.7}
+dialog .overline{padding-right:25px}
+@media(min-width:1250px) and (min-height:621px){.controls{position:absolute;bottom:calc(100% + 15px);pointer-events:none}.controls>*{pointer-events:auto}.help{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 7px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px}.tools{flex-direction:column}.tools i{height:1px;width:24px}.presets button{padding:0 15px}.group{flex-direction:column-reverse;gap:10px}#solo{margin:0}#place{align-self:flex-end;box-shadow:0 1px 4px #232b2514;border:1px solid #d8d1c2;border-radius:14px;background:#fbf9f2f5;padding:11px 16px}#name{font-size:20px}footer{padding-bottom:clamp(30px,4.4vh,44px)}}
+@media(max-width:1210px){.presets button{padding:3px 8px;gap:5px;font-size:13px}}
+@media(max-width:1110px){.presets{display:grid;grid-template-columns:repeat(10,1fr);width:100%}.presets button{flex-direction:column;gap:3px;min-height:56px;padding:0 4px;font-size:12px}.help,.subtitle{display:none}}
+@media(max-width:835px) and (orientation:portrait){
+ header{display:grid;grid-template-columns:1fr auto;gap:11px;padding:15px 0 9px}
+ .head,.buttons{display:contents}#about{grid-row:1;grid-column:2}
+ h1{font-size:clamp(25px,7vw,35px);margin-top:5px}
+ .overline{gap:7px;font-size:9px;letter-spacing:.13em}.overline i{width:16px}
+ .versions{grid-column:span 2;display:grid;grid-template-columns:1fr .86fr 1.12fr;padding:3px;gap:2px}
+ .versions button{padding:0 4px;font-size:13px;gap:5px}
+ footer{gap:8px;padding:7px 0 12px}
+ .presets{grid-template-columns:repeat(5,1fr);gap:2px 0;padding:3px}
+ .presets button{font-size:clamp(10px,2.85vw,13px);padding:0 1px;min-height:49px;gap:2px}
+ .presets svg{width:21px;height:21px}.tools{padding:2px;gap:0}
+ .tools button,#solo{width:40px;min-width:40px;min-height:41px;padding:0}
+ #solo{height:45px;margin-left:5px}
+ #no{display:none}#name{font-size:clamp(17px,5vw,25px)}
+ .tag{font-size:11px}
+}
+@media(max-width:375px) and (orientation:portrait){#place{display:none}.controls{justify-content:center}.tools button{width:46px;min-height:42px}.icon{width:43px;height:43px}.versions button{font-size:12px}}
+@media(max-height:620px) and (orientation:landscape),(max-width:835px) and (orientation:landscape){
+ header{padding:6px 0}.overline{font-size:9px}.subtitle,.help,#place{display:none}
+ h1{font-size:23px;margin-top:1px}.versions{padding:2px}.versions button{min-height:36px;font-size:12px;padding:0 9px}
+ .icon{min-height:39px;height:39px;width:39px}
+ footer{padding:6px 0 9px;gap:4px}.presets,.tools{padding:3px;gap:0}
+ .presets button,.tools button{font-size:11px;min-width:35px;min-height:36px;padding:0 5px}
+ .presets svg{display:none}.controls{width:auto;position:absolute;right:0;bottom:calc(100% + 4px)}
+ .group,.tools{flex-direction:column}.group{gap:4px}#solo{margin:0}.tools button{width:35px;min-height:34px}.tools i{display:none}.tag{top:3%;font-size:10px}
+ .presets{display:flex;overflow:auto;max-width:100%;width:fit-content;scrollbar-width:none;justify-content:flex-start}.presets button{min-width:max-content;flex-shrink:0}
+}
+@media(max-width:635px) and (orientation:landscape){.versions button{font-size:11px;padding:0 6px}.versions svg,.overline{display:none}.buttons{gap:4px}h1{font-size:19px}.presets button{font-size:10.5px;padding:0 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-height:700px) and (orientation:portrait){
+ header{gap:6px;padding:7px 0}.versions{padding:1px}.versions button{min-height:40px}
+ footer{gap:4px;padding:4px 0 6px}.presets button{gap:2px;min-height:44px}
+ .tools{padding:1px}.tools button{min-height:40px}
+}
+@media(min-width:836px) and (max-width:1110px) and (min-height:621px){.presets button{padding:0 2px}}
+@media(max-width:680px) and (orientation:landscape){.presets{gap:0}.presets button{font-size:10px;padding:0 4px}}
+#district{font-size:13px;width:auto;border-radius:14px;height:48px}
+@media(min-width:836px) and (max-width:1230px){#district span{display:none}.subtitle{display:none}}
+@media(max-width:835px) and (orientation:portrait){
+ header{grid-template-columns:1fr auto auto;gap:8px}.versions{grid-column:span 3}#district{grid-column:2;grid-row:1;height:44px;padding:0 10px}#about{grid-column:3}
+}
+@media(max-width:410px),(max-width:835px) and (orientation:landscape),(max-height:620px) and (orientation:landscape){#district span{display:none}#district{width:44px;height:42px;padding:0 6px}}
+@media(max-width:365px) and (orientation:portrait){header{gap:4px}h1{font-size:23px}.overline{font-size:8px;letter-spacing:.085em}}
+</style></head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="halves" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6M7 10l-2 2 2 2m10-4 2 2-2 2"/></symbol>
+<symbol id="move" viewBox="0 0 24 24"><path d="m9 5 3-3 3 3M12 2v20m-3-3 3 3 3-3M5 9l-3 3 3 3M2 12h20m-3-3 3 3-3 3"/></symbol>
+<symbol id="fa" viewBox="0 0 24 24"><path d="M1 20h22M2 20V9l4-4 4 4v11m0-10h12v10M5 20v-4a1 1 0 0 1 2 0v4M6 10v1m7 2v1m3-1v1m3-1v1m-6 3v1m3-1v1m3-1v1"/></symbol>
+<symbol id="ch" viewBox="0 0 24 24"><path d="M12 1v5m-2-3h4M3 13l9-7 9 7M5 12v9h14v-9M10 21v-4l2-2 2 2v4M12 10v2m-4 2v2m8-2v2"/></symbol>
+<symbol id="pu" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10a7 7 0 0 1 14 0v11M8 21V10a4 4 0 0 1 8 0v11M4 10h5m6 0h5M12 3v3"/></symbol>
+<symbol id="da" viewBox="0 0 24 24"><path d="M2 21V5h6l1 5 3 2 2-4 2-1 1-3h5v17H2Zm2-13h4m9-1h5M5 21v-7h3v7m8 0v-7h3v7"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2zm0 20V12l9-5M3 7l9 5"/></symbol>
+<symbol id="court" viewBox="0 0 24 24"><path d="M2 20h20M3 20V7h18v13M2 5h20M3 14a3 3 0 0 1 6 0v6-6a3 3 0 0 1 6 0v6-6a3 3 0 0 1 6 0M3 9h18"/></symbol>
+<symbol id="tower" viewBox="0 0 24 24"><path d="M6 21V10h12v11m-11-11V5l5-3 5 3v5M5 10h14m-9 11v-4h4v4M9 13h.2m2.8 0h.2m2.8 0h.2"/><circle cx="12" cy="6.8" r="1.45"/></symbol>
+<symbol id="field" viewBox="0 0 24 24"><path d="M2 5h20v14H2zm10 0v14M2 9h3v6H2m20-6h-3v6h3"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h8V3m10 11h-7v7M8 16v5m8-18v4M12 14H8"/></symbol>
+<symbol id="ball" viewBox="0 0 24 24"><path d="M2 18V4l12 5v10M6 6v12M2 18l12 2 8-2-8-4"/><circle cx="19" cy="9" r="2"/></symbol>
+<symbol id="gallery" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12M1 10h22M4 21v-5a4 4 0 0 1 8 0v5-5a4 4 0 0 1 8 0v5"/></symbol>
+</defs></svg>
+<header><div class="head"><div><div class="overline">Gijón <i></i> Agosto de 1936</div><h1>La Inmaculada</h1></div>
+<div class="subtitle"><b>Colegio de la Inmaculada</b>Ruinas del cuartel del Simancas</div></div>
+<div class="buttons"><div class="versions" role="group" aria-label="Versión de la maqueta">
+<button id="web" data-version="1" aria-pressed="false">Anterior</button>
+<button id="blender" data-version="2" aria-pressed="true">Blender</button>
+<button id="mix" data-version="0" aria-pressed="false" title="Comparar las dos maquetas"><svg><use href="#halves"/></svg>Comparar</button></div>
+<button id="district" class="icon" title="Mostrar el entorno" aria-label="Mostrar el entorno" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 20V6l7-3v17m0-12h5v12m0-9h4v9M7 8v1m0 3v1m0 3v1m6.5-6v1m0 3v1"/></svg><span>Entorno</span></button>
+<button id="about" class="icon" title="Cómo explorar la maqueta y consultar las fuentes" aria-label="Cómo explorar la maqueta y consultar las fuentes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M11 11h1v5h1.2M12 8v.24"/></svg></button></div></header>
+<main>
+<canvas id="shadow" aria-hidden="true"></canvas>
+<canvas id="view" tabindex="0" aria-label="Colegio de la Inmaculada en 1936. Usa las flechas para girar, más y menos para ampliar e Inicio para volver al conjunto."></canvas>
+<div id="split" hidden><div id="divider"><span><svg viewBox="0 0 24 24"><path d="M9 8l-4 4 4 4m6-8 4 4-4 4"/></svg></span></div>
+<div id="range" role="slider" aria-label="Porcentaje visible de la maqueta anterior" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"></div>
+<span id="old" class="tag">Anterior</span><span id="new" class="tag">Blender</span></div>
+<div id="load" role="status">Abriendo la maqueta…</div>
+</main>
+<footer><div class="controls"><div id="place" aria-live="polite"><span id="no">01 / 10</span><span id="name">Conjunto</span></div>
+<div class="help">Arrastra para girar<i></i>Rueda para acercar</div>
+<div class="group"><div class="tools" role="group" aria-label="Cámara">
+<button id="pan" aria-pressed="false" aria-label="Desplazar la vista" title="Desplazar la vista"><svg><use href="#move"/></svg></button><i></i>
+<button id="minus" aria-label="Alejar" title="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="plus" aria-label="Acercar" title="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<i></i><button id="reset" title="Recentrar esta vista" aria-label="Recentrar esta vista"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 5v5h5"/></svg></button></div>
+<button class="icon" id="solo" aria-label="Giro automático" title="Giro automático" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9a9 4.7 0 1 0 9-2.6M4 5v4h4M12 9v9"/></svg></button></div></div>
+<nav class="presets" aria-label="Vistas del colegio"></nav></footer>
+<dialog id="info" aria-labelledby="tit"><button class="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button>
+<div class="overline">La Inmaculada · Gijón</div><h2 id="tit">El colegio en 1936</h2>
+<p id="note"></p>
+<p>Gira con un dedo o el ratón. Usa dos dedos para desplazar y ampliar, o pulsa las cuatro flechas para arrastrar. <b>Comparar</b> permite recorrer ambas versiones con la misma cámara.</p>
+<p>El botón de edificios muestra el entorno urbano de la web en las vistas de conjunto y planta. La reconstrucción en Blender conserva la planta, los vanos y las principales roturas de la maqueta digital de 1936. Los colores, la talla, la distribución de los escombros y la vegetación son interpretaciones visuales.</p>
+<div class="source"><a href="./galeria.html">Galería de 13 imágenes</a><br>Maqueta original de Sergio Berdiales Nortes<br><a href="https://sergioberdiales.github.io/inmaculada-gijon-1936/" target="_blank" rel="noopener">Historia del colegio y otras épocas</a><br><a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/" target="_blank" rel="noopener">Exposición del Real Instituto Jovellanos</a></div>
+</dialog>
+<script type="module" src="./comparar.js"></script>
+</body></html>
