@@ -1,4 +1,5 @@
-import {viewer} from './motor.js?v=ruinas8';
+import {viewer} from './motor.js?v=epocas1';
+import {epoca,enlace} from './epocas.js?v=epocas1';
 const $=q=>document.querySelector(q), $$=q=>Array.from(document.querySelectorAll(q));
 const view=$('#view'),wrap=$('main'),range=$('#range');
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -40,7 +41,39 @@ function streets(on){
 $('#district').onclick=()=>{streets(!district);choose(pose===9?9:0)}
 const shadow=$('#shadow'),sc=shadow.getContext('2d')
 let manual=false,spin=false,prevTime=0
-const views=[
+const today=epoca.key==='actualidad',before=epoca.key==='colegio'
+document.title='La Inmaculada · '+epoca.label
+$('#era').textContent=epoca.label
+$('#eraSubtitle').textContent=epoca.subtitle
+$('#back').href=today?'./actualidad.html':before?'./?epoca=colegio':'./'
+const gallery=$('.source a')
+gallery.href=enlace('galeria')
+gallery.textContent='Galería de '+epoca.count+' imágenes'
+view.setAttribute('aria-label',epoca.title+'. Usa las flechas para girar, más y menos para ampliar e Inicio para volver al conjunto.')
+if(before||today)$('#method').textContent='El botón de edificios muestra el entorno urbano en las vistas de conjunto y planta. '+(before?'La maqueta combina fotografías y postales de distintas fechas. Las cubiertas, los materiales y la vegetación son interpretaciones.':'Los relieves, la vegetación y los acabados de los edificios son aproximaciones visuales sobre la planta digital anterior.')
+const views=before?[
+ ["Conjunto","cube",9,4,-17,-56,31,210,210,"El jardín de la entrada, los patios de recreo y la huerta ocupan la misma parcela que puedes recorrer en las otras dos épocas."],
+ ["Fachada","fa",0,10.8,40,-14,8,71,35,"Desde el jardín se ven las tres plantas del colegio y el hastial de la capilla. El verde de los parterres y el color del revoco son aproximaciones."],
+ ["Capilla","ch",-24,11.8,35,-29,12,38,33,"La portada neogótica da al jardín. En el lateral, los contrafuertes separan seis grandes ventanales apuntados."],
+ ["Verja","pu",-27.7,2.52,93.31,-12,9,13,9,"Los dos machones de la entrada enmarcan una cancela. La forja interpreta la silueta que se distingue en las fotos del jardín."],
+ ["Patio","court",2,9.8,2,162,43,69,55,"La torre, la imagen y el arco se alinean en una postal de la Colección Vinck. Puedes comparar ambas postales en la vista Jardín."],
+ ["Reloj","tower",2,18.3,21,173,21,19,19,"El reloj mira al patio de la Virgen. Sobre la esfera se distingue el pequeño campanil."],
+ ["Frontón","ball",-0.2,4.7,-77,-141,32,83,56,"El muro y sus contrafuertes dividen el espacio de recreo."],
+ ["Galerías","gallery",10,4.6,-103,-40,17,36,23,"Las galerías porticadas daban refugio en los días de lluvia."],
+ ["Huerta","field",47,5,-80,137,37,96,62,"Los caminos de la huerta rodean la torre metálica. Las hileras de árboles y los cultivos son una interpretación."],
+ ["Planta","map",25,2,-10,-90,90,241,140,"La vista cenital permite seguir las cubiertas, el jardín de la entrada y el trazado de los dos patios."]
+]:today?[
+ ["Conjunto","cube",9,4,-17,-56,31,210,210,"Compara las dos versiones desde el mismo punto. La fachada mira hacia la explanada y el campo de fútbol ocupa el extremo opuesto del recinto."],
+ ["Entrada","fa",-4.9,10,42,-23,11,54,30,"La entrada reúne las tres puertas rojas de la iglesia, el acceso al colegio y el muro curvo que da a Cabrales."],
+ ["Iglesia","ch",-18.7,11,40,-22,15,31,31,"Fíjate en las ménsulas bajo los ventanales, el medallón sobre la puerta central y los pequeños salientes del friso."],
+ ["Rampa","ramp",-4.68,2.52,44.5,-19,24,28,16.5,"El recorrido cambia de sentido junto a la escalinata y desemboca en el rellano que comunica el colegio con la iglesia."],
+ ["Cadenas","chain",-16.5,1.63,66.1,-18,16,21,13,"La alineación de postes de piedra y cadenas rodea el damero del aparcamiento."],
+ ["Monumento","monument",15.18,8.85,45.37,-61,8,21,23,"La escalinata gira bajo el muro curvo del monumento del Simancas. La cruz y el relieve miran hacia la calle Cabrales."],
+ ["Jardín","court",2,7,3,164,58,50,44,"El camino central atraviesa los parterres hasta la imagen de la Inmaculada. La palmera histórica se taló en 2024."],
+ ["Torre","tower",1.22,15.2,20,157,24,36,30,"La galería acristalada se levanta sobre el cuerpo octogonal. Desde aquí se aprecia el encuentro de las cubiertas del claustro."],
+ ["Campo","field",34,2,-69.5,128,43,131,84,"Las pistas azules quedan junto a las aulas. Al otro lado del campo se distinguen los lucernarios y los paneles solares de los pabellones."],
+ ["Planta","map",25,2,-10,-90,90,241,140,"En planta se aprecia la relación entre el chaflán de la entrada, las cuatro alas del colegio y las instalaciones deportivas."]
+]:[
  ['Conjunto','cube',9,4,-17,-56,31,210,210,'El conjunto reúne la iglesia y las cuatro crujías del colegio, el patio, el frontón y las galerías que cierran el campo.'],
  ['Fachada','fa',-2,10.6,40,-15,13,69,32,'El frente del jardín une la portada de la capilla y el ala de trece ejes. Gira a la derecha para seguir la rotura de la cornisa.'],
  ['Capilla','ch',-18,10,26,-43,23,62,38,'Las seis ventanas apuntadas del muro lateral se abren entre los contrafuertes. La fachada del jardín mantiene el perfil a dos aguas.'],
@@ -73,12 +106,12 @@ function preset(i){
  if(i===9&&W/H<1.02)a=0
  if(i===0&&W/H<1.17){a=-13;e=48}
  if(tall){
-   const mob=[null,[-3,8.8,39.6,-40,24,53,60],[-22,10,31,-31,21,29,39],[-24,10.25,22,-163,54,25,51],[2,8.35,12.5,168,34,32,39],[2,12.2,21,192,18,17.4,27],[-1,4.2,-79,-160,40,44,55],[12.5,2.1,-104,-28,25,22,25],[45,3,-68,12,44,71,104]]
+   const mob=today?[null,[-5,10,42,-29,13,48,37],[-19,11,40,-19,12,22,32],[-4.7,2.6,44.5,-13,36,24.5,17],[-16.5,1.63,66.1,-18,18,19.5,15],[15.18,8.85,45.37,-63,9,16,24],[3,7,1,166,63,38,53],[1.22,15.1,20,165,23,21,31],[34,2,-69.5,94,58,80,113]]:before?[null,[-3,9,39.6,-40,21,54,60],[-23,11,34,-26,14,24,34],[-27.7,2.45,93.3,-13,9,7.5,8],[2,9,5,171,45,38,54],[2,18.7,21,171,19,14,20],[-1,4.2,-79,-160,40,44,55],[12.5,2.1,-104,-28,25,22,25],[47,4,-80,166,54,54,76]]:[null,[-3,8.8,39.6,-40,24,53,60],[-22,10,31,-31,21,29,39],[-24,10.25,22,-163,54,25,51],[2,8.35,12.5,168,34,32,39],[2,12.2,21,192,18,17.4,27],[-1,4.2,-79,-160,40,44,55],[12.5,2.1,-104,-28,25,22,25],[45,3,-68,12,44,71,104]]
    if(mob[i])[x,y,z,a,e,width,height]=mob[i]
  }
  let s=Math.max(height,width*H/W)
  if(tall&&i===1){pers=.055}
- if(i===8&&!tall){z=-64;s=Math.max(84,133*H/W)}
+ if(i===8&&!tall&&!epoca.key){z=-64;s=Math.max(84,133*H/W)}
  const c={x,y,z,a,e,s,pers,cx:0,cy:0}
  return i===0||i===9?overview(c):c
 }
@@ -93,7 +126,7 @@ function choose(i,animate=true){
  const title=views[i][0]
  const el=$('[data-go="'+i+'"]');if(el&&el.parentElement.scrollWidth>el.parentElement.clientWidth)el.scrollIntoView({block:'nearest',inline:'nearest'})
  $('#name').textContent=title;$('#no').textContent=String(i+1).padStart(2,'0')+' / 10'
- $('#tit').textContent=i===0?'El colegio en 1936':title;$('#note').textContent=views[i][9]
+ $('#tit').textContent=i===0?epoca.title:title;$('#note').textContent=views[i][9]
  if(!cam||!animate||reduce.matches){cam=goal;tween=null}
  else{goal.a=cam.a+((goal.a-cam.a)%360+540)%360-180;tween={from:{...cam},goal,start:performance.now()}}
  draw()
@@ -232,7 +265,7 @@ resize()
 new ResizeObserver(()=>{resize();split(portion)}).observe(wrap)
 
 try{
- paint=await viewer(view,'./assets/Inmaculada-1936-blender.glb?v=ruinas8','./assets/entorno-1936.bin?v=calles5','./assets/Inmaculada-1936.glb')
+ paint=await viewer(view,'./assets/'+epoca.model,'./assets/entorno-'+epoca.street+'.bin?v=calles5','./assets/'+epoca.original)
  if(!paint.street)$('#district').hidden=true
  $('#load').hidden=true
  draw()

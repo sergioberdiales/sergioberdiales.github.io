@@ -1,4 +1,5 @@
-import {viewer} from './motor.js?v=ruinas8';
+import {viewer} from './motor.js?v=epocas1';
+import {epocas,enlace} from './epocas.js?v=epocas1';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const comparison=$('#comparison');
 const canvas=$('#vista'),stage=$('#viewer'),dialog=$('#story'),spin=$('#spin'),labels=$('#labels'),hint=$('#hint');
@@ -113,6 +114,16 @@ function preset(i){
  if(tall){s=(i===3?(active===2?99:63):44)/ratio;cy=.09}
  if(i===2&&active!==2){e=tall?48:41}
  if(short){s*=.93;cy=0}
+ if(active===1&&i===2){
+  // Reservar el espacio de la ficha para que no oculte el pedestal ni el reloj.
+  if(tall){
+   cy=H<750?.326:.286;
+   s=Math.max(H<650?110:91,45/ratio);
+  }else{
+   cx=short?.24:.097;cy=short?.084:.053;
+   s=Math.max(short?64:53,68/ratio);
+  }
+ }
  if(active===2&&i===2){
   if(tall){s=Math.max(97,54/ratio);cy=H<750?.437:.363}
   else {s=short?87:83;cy=-.063;cx=short?.22:.087}
@@ -272,14 +283,11 @@ const gardenURL=$('#gardenLink').href;
 const periodTexts=[
  '',
  'Los seis ventanales apuntados de la capilla se abrían al lateral. La fachada principal miraba a la verja de los jardines.',
- 'La torre del reloj se alzaba sobre las galerías. Desde los arcos se veía el monumento a la Inmaculada entre las palmeras.',
+ 'Desde la galería, la columna de la Inmaculada se alinea con la torre del reloj.',
  'Las galerías cubiertas rodeaban la pista. Más allá de los tejados se distinguen la huerta y la torre metálica.'
 ];
-const eras=[
- {key:'',label:'Agosto de 1936',subtitle:'Ruinas del cuartel del Simancas',file:'Inmaculada-1936-blender.glb?v=ruinas8',canvas},
- {key:'colegio',label:'Antes de 1932',subtitle:'Recreación del colegio antes de la guerra',file:'conjunto.bin',canvas:school},
- {key:'actualidad',label:'Actualidad',subtitle:'El colegio hoy · Recreación en 3D',file:'actual.bin?v=patio24',canvas:$('#today')}
-];
+const eras=epocas.map((e,i)=>({...e,canvas:[canvas,school,$('#today')][i]}));
+const ruinNote=$('#modelNote').textContent;
 const requested=new URL(location.href).searchParams.get('epoca')??(metaURL.dataset.root?'actualidad':'');
 const initial=Math.max(0,eras.findIndex(e=>e.key===requested));
 const epochButtons=$$('#epochs button');
@@ -319,6 +327,17 @@ function updateEpoch(){
  period.textContent=era.label;
  document.title=now?'La Inmaculada de Gijón hoy · Maqueta 3D':before?'La Inmaculada antes de 1932 · Gijón en 3D':'La Inmaculada de Gijón en 1936 · Maqueta 3D interactiva';
  $('#subtitle').textContent=era.subtitle;
+ $('#modelTitle').textContent=era.label+' en Blender';
+ $('#modelNote').textContent=before
+  ? 'Acércate a la verja del jardín, la capilla neogótica y el reloj del patio. En la vista Jardín puedes comparar el conjunto con dos postales.'
+  : now?'Observa las puertas de la iglesia, la escalinata y el jardín interior. Desde arriba se ven las cubiertas y el campo de fútbol.':ruinNote;
+ $('#versionLink').href=enlace('comparar',era);
+ $('#galleryLink').href=enlace('galeria',era);
+ $('#galleryLink').textContent='Ver la galería de '+era.count+' imágenes';
+ const download=$('#downloadModel');
+ download.href='./assets/'+era.model;
+ download.download=era.model.split('-blender')[0]+'.glb';
+ download.querySelector('span').textContent='Descargar '+['ruinas de 1936','colegio anterior a 1932','colegio actual'][active]+' · GLB';
  for(const b of epochButtons)b.setAttribute('aria-pressed',String(Number(b.dataset.era)===active));
  $('#gardenLink').setAttribute('aria-label','Ver jardín interior antes de 1932');
  $('#gardenLink').hidden=!before;
@@ -371,8 +390,8 @@ function busy(value,button){
 async function loadModel(i){
  const e=eras[i];
  if(e.paint)return;
- const part=['1936','1932','hoy'][i];
- e.paint=await viewer(e.canvas,new URL('assets/'+e.file,import.meta.url).href,
+ const part=e.street;
+ e.paint=await viewer(e.canvas,new URL('assets/'+e.model,import.meta.url).href,
   new URL('assets/entorno-'+part+'.bin?v=calles5',import.meta.url).href);
  if(!e.paint.street){
   errorBox.textContent='No se pudo cargar el entorno. Puedes explorar el colegio.';
@@ -388,6 +407,7 @@ async function switchEpoch(i,button){
  stopAuto();tween=null;busy(true,button);
  try{
   await loadModel(i);
+  eras[active].paint?.release?.();
   active=i;updateEpoch();
   if(!drag&&mode!==0&&mode!==4)select(mode,true,access);
   draw();
@@ -471,7 +491,9 @@ async function compare(models=false,left=1){
   eras[left].paint(m,w,h,false,true,showDistrict());other.getContext('2d').drawImage(eras[left].canvas,0,0,w,h);
   eras[right].paint(m,w,h,false,true,showDistrict())
  }else eras[0].paint(matrixForPhoto(),w,h,false);
- ctx.drawImage(eras[right].canvas,0,0,w,h);draw()
+ ctx.drawImage(eras[right].canvas,0,0,w,h);
+ for(const era of eras)if(era!==eras[active])era.paint?.release?.();
+ draw()
 }
 $('#changePair').onclick=()=>compare(true,1-reference);
 function matrixForPhoto(){
@@ -488,7 +510,7 @@ $('#compareClose').onclick=()=>comparison.close();
 comparison.onclick=e=>{if(e.target===comparison&&!(e.clientX>=comparison.offsetLeft&&e.clientX<=comparison.offsetLeft+comparison.offsetWidth&&e.clientY>=comparison.offsetTop&&e.clientY<=comparison.offsetTop+comparison.offsetHeight))comparison.close()};
 $('#matchView').onclick=()=>{
  comparison.close();if(comparingModels)return;
- if(active){active=0;updateEpoch()}
+ if(active){eras[active].paint?.release?.();active=0;updateEpoch()}
  select(0,true);cam=historicalCamera(W,H);drag=true;hint.style.opacity=0;
  if(marks)labels.click();request();
 };

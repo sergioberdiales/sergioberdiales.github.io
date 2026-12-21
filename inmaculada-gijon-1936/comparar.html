@@ -114,9 +114,15 @@ dialog .overline{padding-right:25px}
 }
 @media(max-width:410px),(max-width:835px) and (orientation:landscape),(max-height:620px) and (orientation:landscape){#district span{display:none}#district{width:44px;height:42px;padding:0 6px}}
 @media(max-width:365px) and (orientation:portrait){header{gap:4px}h1{font-size:23px}.overline{font-size:8px;letter-spacing:.085em}}
+@media(max-height:620px) and (orientation:landscape){
+ #new{right:calc(var(--pad) + 56px)}
+}
 </style></head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="ramp" viewBox="0 0 24 24"><path d="M2 19h20V9L2 19Zm0-6L22 3M5 12v5m8-9v5m8-9v5"/></symbol>
+<symbol id="chain" viewBox="0 0 24 24"><path d="M2 20h5M3 19V7h3v12M2 6h5m10 14h5m-4-1V7h3v12m-4-13h5M6 9q6 14 12 0"/></symbol>
+<symbol id="monument" viewBox="0 0 24 24"><path d="M3 21h18M5 18h14M7 18V3h10v15m-5-13v10m-3-7h6"/></symbol>
 <symbol id="halves" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6M7 10l-2 2 2 2m10-4 2 2-2 2"/></symbol>
 <symbol id="move" viewBox="0 0 24 24"><path d="m9 5 3-3 3 3M12 2v20m-3-3 3 3 3-3M5 9l-3 3 3 3M2 12h20m-3-3 3 3-3 3"/></symbol>
 <symbol id="fa" viewBox="0 0 24 24"><path d="M1 20h22M2 20V9l4-4 4 4v11m0-10h12v10M5 20v-4a1 1 0 0 1 2 0v4M6 10v1m7 2v1m3-1v1m3-1v1m-6 3v1m3-1v1m3-1v1"/></symbol>
@@ -131,8 +137,8 @@ dialog .overline{padding-right:25px}
 <symbol id="ball" viewBox="0 0 24 24"><path d="M2 18V4l12 5v10M6 6v12M2 18l12 2 8-2-8-4"/><circle cx="19" cy="9" r="2"/></symbol>
 <symbol id="gallery" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12M1 10h22M4 21v-5a4 4 0 0 1 8 0v5-5a4 4 0 0 1 8 0v5"/></symbol>
 </defs></svg>
-<header><div class="head"><div><div class="overline">Gijón <i></i> Agosto de 1936</div><h1>La Inmaculada</h1></div>
-<div class="subtitle"><b>Colegio de la Inmaculada</b>Ruinas del cuartel del Simancas</div></div>
+<header><div class="head"><div><div class="overline">Gijón <i></i> <span id="era">Agosto de 1936</span></div><h1>La Inmaculada</h1></div>
+<div class="subtitle"><b>Colegio de la Inmaculada</b><span id="eraSubtitle">Ruinas del cuartel del Simancas</span></div></div>
 <div class="buttons"><div class="versions" role="group" aria-label="Versión de la maqueta">
 <button id="web" data-version="1" aria-pressed="false">Anterior</button>
 <button id="blender" data-version="2" aria-pressed="true">Blender</button>
@@ -160,8 +166,8 @@ dialog .overline{padding-right:25px}
 <div class="overline">La Inmaculada · Gijón</div><h2 id="tit">El colegio en 1936</h2>
 <p id="note"></p>
 <p>Gira con un dedo o el ratón. Usa dos dedos para desplazar y ampliar, o pulsa las cuatro flechas para arrastrar. <b>Comparar</b> permite recorrer ambas versiones con la misma cámara.</p>
-<p>El botón de edificios muestra el entorno urbano de la web en las vistas de conjunto y planta. La reconstrucción en Blender conserva la planta, los vanos y las principales roturas de la maqueta digital de 1936. Los colores, la talla, la distribución de los escombros y la vegetación son interpretaciones visuales.</p>
-<div class="source"><a href="./galeria.html">Galería de 13 imágenes</a><br>Maqueta original de Sergio Berdiales Nortes<br><a href="https://sergioberdiales.github.io/inmaculada-gijon-1936/" target="_blank" rel="noopener">Historia del colegio y otras épocas</a><br><a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/" target="_blank" rel="noopener">Exposición del Real Instituto Jovellanos</a></div>
+<p id="method">El botón de edificios muestra el entorno urbano de la web en las vistas de conjunto y planta. La reconstrucción en Blender conserva la planta, los vanos y las principales roturas de la maqueta digital de 1936. Los colores, la talla, la distribución de los escombros y la vegetación son interpretaciones visuales.</p>
+<div class="source"><a href="./galeria.html">Galería de 13 imágenes</a><br>Maqueta original de Sergio Berdiales Nortes<br><a id="back" href="./">Historia del colegio y otras épocas</a><br><a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/" target="_blank" rel="noopener">Exposición del Real Instituto Jovellanos</a></div>
 </dialog>
-<script type="module" src="./comparar.js?v=ruinas8"></script>
+<script type="module" src="./comparar.js?v=epocas1"></script>
 </body></html>

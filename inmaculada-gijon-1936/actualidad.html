@@ -24,7 +24,7 @@
 <meta name="twitter:image" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/assets/actual.jpg?v=patio24">
 <meta name="twitter:image:alt" content="La Inmaculada de Gijón en la actualidad, con el jardín interior, la iglesia y las instalaciones deportivas.">
 <link rel="preload" href="./assets/serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./estilo.css">
+<link rel="stylesheet" href="./estilo.css?v=epocas1">
 <style>
 #today,#school{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;opacity:0}
 #today,#school,#vista{transition:opacity .62s ease}
@@ -218,7 +218,7 @@ header.compact #epochRow{margin-top:0}
  <button type="button" data-era="0" aria-pressed="false" disabled>1936</button>
  <button type="button" data-era="2" aria-pressed="true" disabled>Actualidad</button>
 </div>
-<a id="gardenLink" hidden href="./patio.html?v=conjunto2"><svg aria-hidden="true"><use href="#patio"/></svg>Jardín</a>
+<a id="gardenLink" hidden href="./patio.html?v=epocas1"><svg aria-hidden="true"><use href="#patio"/></svg>Jardín</a>
 <button id="palmLink" hidden title="La historia de la palmera del patio" aria-label="La historia de la palmera del patio"><svg aria-hidden="true"><use href="#palm"/></svg>La palmera</button></div>
 </header>
 <div id="history"><button class="pill" id="compareBtn" aria-label="Comparar con la foto de la maqueta original" title="Comparar con la foto de la maqueta original"><svg><use href="#compare"/></svg><span>Comparar</span></button><button class="pill" id="about" aria-label="Historia y fuentes"><svg><use href="#book"/></svg><span>Historia y fuentes</span></button><button id="expand" class="circle" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#full"/></svg></button></div>
@@ -252,12 +252,12 @@ header.compact #epochRow{margin-top:0}
 <div class="eyebrow"><span></span>Gijón <i></i> Asturias</div>
 <h2 id="storytitle">La Inmaculada</h2>
 <p class="intro">El 20 de julio de 1936, la guarnición del Simancas se sumó al golpe de Estado contra la Segunda República. El 21 de agosto, las milicias obreras, con el apoyo de fuerzas leales al Gobierno republicano, recuperaron el cuartel. Los combates y el posterior incendio dejaron en ruinas el colegio de la Inmaculada, que permaneció en ese estado hasta después de finalizar la Guerra Civil. Esta recreación en 3D, elaborada a partir de la maqueta realizada en 1943 por Eusebio García Morales y de fotografías de la época, permite explorar el aspecto que presentaba el colegio antes de su reconstrucción.</p>
-<h3>Las ruinas de 1936 en detalle</h3>
-<p>Recorre la nave de la capilla, la torre del reloj y las galerías del campo. La nueva maqueta se ha realizado en Blender a partir de la primera versión digital. Los materiales, la vegetación y la distribución de los escombros son interpretaciones.</p>
-<p><a href="./comparar.html">Comparar las dos versiones en 3D</a><br><a href="./galeria.html">Ver la galería de 13 imágenes</a></p>
+<h3 id="modelTitle">Agosto de 1936 en Blender</h3>
+<p id="modelNote">Recorre la nave de la capilla, la torre del reloj y las galerías del campo. Los materiales, la vegetación y la distribución de los escombros son interpretaciones.</p>
+<p><a id="versionLink" href="./comparar.html">Comparar con la primera maqueta digital</a><br><a id="galleryLink" href="./galeria.html">Ver la galería de 13 imágenes</a></p>
 <h3>El colegio antes de 1932</h3>
 <p>Desde la verja de la entrada, los caminos del jardín llevaban a la puerta del colegio. A la izquierda se alzaba la capilla neogótica. Al otro lado del edificio se extendían los patios de recreo, el frontón y la huerta.</p>
-<p>La vista «1932» reúne detalles de fotografías de distintas fechas y de las postales de la Colección Vinck. Sigue la planta de la maqueta de 1936 para poder comparar ambos conjuntos. Las cubiertas, los colores, la vegetación y las dependencias menos visibles son aproximaciones. El modelo no representa un año concreto.</p>
+<p>Las tres maquetas se han trabajado en Blender a partir de las primeras versiones digitales. La vista «1932» reúne detalles de fotografías de distintas fechas y de las postales de la Colección Vinck. Sigue la planta de la maqueta de 1936 para poder comparar ambos conjuntos. Las cubiertas, los colores, la vegetación y las dependencias menos visibles son aproximaciones. El modelo no representa un año concreto.</p>
 <h3>El colegio y el cuartel</h3>
 <p>En 1932, tras la disolución de la Compañía de Jesús en España, el Instituto Jovellanos se trasladó al colegio. Durante varios años compartió el recinto con el cuartel del Simancas.</p>
 <p>Los combates dejaron el colegio en ruinas. En el incendio del 21 de agosto se perdieron la biblioteca del Instituto, los manuscritos de Jovellanos y la colección de dibujos.</p>
@@ -280,7 +280,7 @@ header.compact #epochRow{margin-top:0}
 <p>El trazado, la posición de las alas y los grandes huecos se apoyan en esas imágenes. Las alturas, los colores, los daños concretos y los escombros son interpretaciones. Las divisiones interiores se han simplificado. Las medidas son aproximadas.</p>
 <h3>Explora la maqueta</h3>
 <p>Arrastra para girar y usa la rueda o dos dedos para ampliar. Desplaza la vista con dos dedos o con el botón derecho. Pulsa dos veces sobre un punto para acercarte. Con el teclado puedes usar las flechas, +, − e Inicio.</p>
-<a class="download" href="./assets/Inmaculada-1936-blender.glb?v=ruinas8" download="Inmaculada-1936.glb"><svg><use href="#down"/></svg>Descargar ruinas de 1936 · GLB</a>
+<a class="download" id="downloadModel" href="./assets/Inmaculada-1936-blender.glb?v=ruinas8" download="Inmaculada-1936.glb"><svg><use href="#down"/></svg><span>Descargar ruinas de 1936 · GLB</span></a>
 <h3>Fuentes y fotografías</h3>
 <div id="links">
 <a href="https://www.colegioinmaculada.es/news/1023-palmera-colegial-2024" target="_blank" rel="noopener">La palmera colegial<small>Colegio de la Inmaculada · 3 de mayo de 2024.</small></a>
@@ -315,5 +315,5 @@ header.compact #epochRow{margin-top:0}
 </div>
 <div class="compareFoot"><p>Archivo Padre Patac, n.º 13244<br><small>Encuadre aproximado · M. Andrés Eguiburu, fig. 3</small></p><button id="changePair" hidden>Ver 1936</button><button id="matchView" class="pill"><svg><use href="#home"/></svg>Explorar en 3D</button></div>
 </dialog>
-<script type="module" src="./visor.js?v=ruinas8"></script>
+<script type="module" src="./visor.js?v=epocas1"></script>
 </body></html>

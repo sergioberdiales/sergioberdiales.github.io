@@ -1,4 +1,5 @@
-import {viewer} from './motor.js?v=patio2';
+import {viewer} from './motor.js?v=epocas1';
+import {epocas} from './epocas.js?v=epocas1';
 const $=q=>document.querySelector(q), all=q=>[...document.querySelectorAll(q)];
 const canvas=$('#vista'),stage=$('#scene'),views=all('nav button'),toggle=$('#arch');
 const modal=$('#comparison'),notes=$('#notes'),slider=$('#split'),pair=$('#pair');
@@ -45,6 +46,12 @@ function projection(c,w,h,k){
   m[j+3]=forward[i]
  }
  for(let i=0;i<4;i++)m[12+i]=-m[i]*x-m[4+i]*y-m[8+i]*z-(i===2?.24:0);
+ // Convertir las cámaras de las postales al sistema de la maqueta completa.
+ for(let i=0;i<4;i++){
+  m[12+i]+=2*m[i]-.07*m[4+i]+1.5*52/53*m[8+i];
+  m[i]*=-1;
+  m[8+i]*=-52/53;
+ }
  return m
 }
 function draw(){
@@ -145,7 +152,7 @@ for(const d of [modal,notes]){
 go(0,true);
 $('#cards').disabled=true;
 try{
- paint=await viewer(canvas,'./assets/patio.bin');
+ paint=await viewer(canvas,'./assets/'+epocas[1].model);
  draw();$('#load').hidden=true;$('#cards').disabled=false
 }catch(e){
  console.error(e);$('#load').innerHTML='No se ha podido cargar el jardín. <button class="pill">Reintentar</button>';

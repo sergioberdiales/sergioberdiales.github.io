@@ -22,14 +22,25 @@ select{max-width:29vw;height:44px;border:0;background:transparent;color:inherit;
 <body>
 <header><div><small>Gijón · Agosto de 1936</small><h1>La Inmaculada</h1></div>
 <nav><a id="open" href="./assets/galeria/conjunto.webp?v=ruinas8" target="_blank" rel="noopener">Ver a tamaño real</a><a href="./comparar.html">Explorar en 3D</a></nav></header>
-<main><img id="frame" src="./assets/galeria/conjunto.webp?v=ruinas8" alt="Vista del conjunto"><span id="flash" hidden>Cargando…</span></main>
+<main><img id="frame" alt="Vista del conjunto"><span id="flash" hidden>Cargando…</span></main>
 <footer><div aria-live="polite"><div class="counter" id="counter"></div><h2 id="title"></h2></div>
 <aside><button id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
 <select aria-label="Elegir vista"></select>
 <button id="next" aria-label="Siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></aside></footer>
-<script>
-const frames=[['Conjunto','El conjunto'],['Fachada','Fachada del jardín'],['Portada','Portada de la capilla'],['Capilla','Capilla y colegio'],['Contrafuertes','Ventanales y contrafuertes'],['Nave','La nave descubierta'],['Patio','El patio y la palmera'],['Torre','La torre de la escalera'],['Miradores','Fachada de los miradores'],['Frontón','El frontón'],['Corredor','Galerías porticadas'],['Campo','El campo'],['Planta','Planta general']]
+<script type="module">
+import {epoca,enlace} from './epocas.js?v=epocas1'
+const frames=epoca.key==='colegio'?[
+ ['Conjunto','El conjunto'],['Fachada','Fachada principal'],['Capilla','Capilla neogótica'],['Entrada','La verja del jardín'],
+ ['Patio','El patio de la Virgen'],['Monumento','Desde la galería'],['Reloj','La torre del reloj'],['Jardín','Los parterres'],
+ ['Cabrales','Vista desde Cabrales'],['Cubiertas','Las cubiertas'],['Frontón','El frontón'],['Huerta','La huerta y la torre metálica'],['Planta','Planta general']
+]:epoca.key==='actualidad'?[
+ ['Conjunto','El conjunto'],['Entrada','La entrada'],['Iglesia','La iglesia'],['Pórtico','Las tres puertas'],['Cabrales','El monumento'],
+ ['Jardín','El jardín'],['Torre','La torre'],['Patio','El patio de la Virgen'],['Cubiertas','Las cubiertas'],['Campo','El campo'],['Pabellones','Los pabellones'],['Planta','Planta general']
+]:[['Conjunto','El conjunto'],['Fachada','Fachada del jardín'],['Portada','Portada de la capilla'],['Capilla','Capilla y colegio'],['Contrafuertes','Ventanales y contrafuertes'],['Nave','La nave descubierta'],['Patio','El patio y la palmera'],['Torre','La torre de la escalera'],['Miradores','Fachada de los miradores'],['Frontón','El frontón'],['Corredor','Galerías porticadas'],['Campo','El campo'],['Planta','Planta general']]
 const $=q=>document.querySelector(q),sel=$('select'),img=$('#frame')
+document.title='La Inmaculada · '+epoca.label+' en imágenes'
+$('header small').textContent='Gijón · '+epoca.label
+$('nav a:last-child').href=enlace('comparar')
 const no=x=>String(x).padStart(2,'0')
 frames.forEach(([file,name],i)=>sel.add(new Option(no(i+1)+' · '+name,i)))
 let current=0
@@ -39,9 +50,9 @@ function show(i){
  $('#flash').hidden=false;$('#flash').textContent='Cargando…'
  img.onload=()=>$('#flash').hidden=true
  img.onerror=()=>$('#flash').textContent='No se ha podido cargar la imagen.'
- img.alt=name;img.src='./assets/galeria/'+file.toLowerCase().replace('ó','o')+'.webp?v=ruinas8'
+ img.alt=name;img.src='./assets/galeria/'+epoca.gallery+file.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')+'.webp'
  $('#open').href=img.src
- $('#title').textContent=name;$('#counter').textContent='Blender · '+no(current+1)+' / 13'
+ $('#title').textContent=name;$('#counter').textContent='Blender · '+no(current+1)+' / '+frames.length
  sel.value=String(current)
 }
 sel.onchange=()=>show(+sel.value)

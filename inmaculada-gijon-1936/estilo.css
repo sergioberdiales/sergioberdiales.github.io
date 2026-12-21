@@ -139,3 +139,12 @@ figure{margin:18px 0 24px}figure button img{max-width:100%;border-radius:8px}fig
 #whatsapp{display:inline-flex;align-items:center;justify-content:center;color:var(--ink);text-decoration:none}
 #whatsapp:is(:hover,:focus-visible){color:var(--ochre);background:#f4efe5}
 @media (max-height:430px) and (orientation:landscape){#whatsapp{position:fixed;left:var(--gap);bottom:calc(var(--bottom) + 47px)}}
+/* El botón de compartir queda con las herramientas al desplegar la ficha. */
+@media (max-height:430px) and (orientation:landscape){
+ #details:not([hidden])~#tools #whatsapp{position:static}
+}
+@media (max-height:650px) and (orientation:portrait),(max-height:360px) and (orientation:landscape){
+ #viewer.restored #details:has(#fromPatio:not([hidden])){padding:10px 12px}
+ #viewer.restored #details:has(#fromPatio:not([hidden])) #place p{font-size:.82rem;line-height:1.28}
+ #viewer.restored #fromPatio{margin-top:7px;min-height:37px;font-size:.81rem;padding:8px 12px}
+}

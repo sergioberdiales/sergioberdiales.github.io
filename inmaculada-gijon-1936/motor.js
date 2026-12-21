@@ -23,10 +23,15 @@ async function mesh(url){
 // En el comparador se añade una versión anterior a la izquierda del deslizador.
 export async function viewer(canvas,url,streetURL,previousURL){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true,preserveDrawingBuffer:false,powerPreference:'low-power'});
- const compact=!gl||gl.getParameter(gl.MAX_TEXTURE_SIZE)<8192||matchMedia('(pointer:coarse)').matches||innerWidth<740;
+ const compact=!gl||navigator.deviceMemory<=4||gl.getParameter(gl.MAX_TEXTURE_SIZE)<8192||matchMedia('(pointer:coarse)').matches||innerWidth<740;
  const source=new URL(url,location.href);
- if(compact&&source.pathname.endsWith('/Inmaculada-1936-blender.glb')&&'DecompressionStream' in window){
-  url=new URL('./ruinas-movil.bin'+source.search,source).href;
+ const mobileFile=new Map([
+  ['Inmaculada-1936-blender.glb','ruinas-movil.bin'],
+  ['Inmaculada-1932-blender.glb','colegio-movil.bin'],
+  ['Inmaculada-actual-blender.glb','hoy-movil.bin']
+ ]).get(source.pathname.split('/').pop());
+ if(compact&&mobileFile&&'DecompressionStream' in window){
+  url=new URL('./'+mobileFile+source.search,source).href;
  }
  const [school,street,previous]=await Promise.all([
   mesh(url),streetURL&&mesh(streetURL).catch(e=>{console.warn('Entorno',e);return null}),
@@ -84,19 +89,25 @@ export async function viewer(canvas,url,streetURL,previousURL){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   attrib('point',pos,3,gl.FLOAT,false);attrib('color',color,4,gl.UNSIGNED_BYTE,true);attrib('uv',uv,2,gl.UNSIGNED_SHORT,true);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
-  const target=gl.TEXTURE_2D;
-  const map=gl.createTexture();gl.bindTexture(target,map);
-  gl.texImage2D(target,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,texture);
-  gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(target,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.generateMipmap(target);gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(target,gl.TEXTURE_MAX_LEVEL,4);
-  const ext=gl.getExtension('EXT_texture_filter_anisotropic');
-  if(ext)gl.texParameterf(target,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-  return {vao,map,count:index.length,limit}
+  return {vao,texture,map:null,count:index.length,limit}
   });
   gl.bindVertexArray(null);
   gl.clearColor(0,0,0,0);gl.enable(gl.DEPTH_TEST);
   return {uniform:gl.getUniformLocation(program,'projection'),batches};
  };
+ // Una textura de 8192² con sus mipmaps ocupa cientos de MB.
+ // Subir cada capa solo al dibujarla. Conservar su imagen para poder volver sin descargarla.
+ function upload(texture){
+  const target=gl.TEXTURE_2D;
+  const map=gl.createTexture();gl.bindTexture(target,map);
+  gl.texImage2D(target,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,texture);
+  gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(target,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(target,gl.TEXTURE_MAX_LEVEL,4);
+  gl.generateMipmap(target);gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  const ext=gl.getExtension('EXT_texture_filter_anisotropic');
+  if(ext)gl.texParameterf(target,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  return map;
+ }
  let state=setup(),last;
  canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
  canvas.addEventListener('webglcontextrestored',()=>{state=setup();if(last)paint(...last)});
@@ -108,6 +119,7 @@ export async function viewer(canvas,url,streetURL,previousURL){
   gl.viewport(0,0,W,H);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniformMatrix4fv(state.uniform,false,m);
   function render(part){
+   if(!part.map)part.map=upload(part.texture);
    gl.bindVertexArray(part.vao);gl.bindTexture(gl.TEXTURE_2D,part.map);
    gl.drawElements(gl.TRIANGLES,arch?part.count:part.limit,gl.UNSIGNED_INT,0);
   }
@@ -120,6 +132,13 @@ export async function viewer(canvas,url,streetURL,previousURL){
   }else render(state.batches[0]);
   if(city&&street)render(state.batches.at(-1));
  }
+ paint.release=()=>{
+  last=null;
+  for(const part of state.batches){
+   if(part.map)gl.deleteTexture(part.map);
+   part.map=null;
+  }
+ };
  paint.street=!!street;
  return paint;
 }
