@@ -9,12 +9,11 @@ function curve(t,keys,swing=false){
  const lead=swing&&a[0]===hit?1.19:1, trail=swing&&b[0]===hit?1.19:1;
  return a.slice(1).map((x,j)=>{j++;return mix(x,b[j],ease(u))+u*(1-u)*h*(lead*(1-u)*(b[j]-p[j])/(b[0]-p[0])-trail*u*(q[j]-x)/(q[0]-a[0]))})
 }
-export const release=1.38,bounce=1.68,plant=1.78,hit=2,recover=2.53,wall=3.08,end=3.94;
+export const release=1.28,bounce=1.48,plant=1.78,hit=2,recover=2.53,wall=3.08,end=3.94;
 // All lengths in metres. The impact centre is 42 cm from the heel.
 export const radius=.0235, batLength=.495, heel=.078, bladeLength=.420-heel, halfThickness=.014;
-const gripRoll=27.8*rad;
-export const markers=[0,1.08,release,bounce,hit,2.21,wall], bounds=[0,.36,1.18,1.60,1.86,2.055,2.65,end];
-export const stops=[...markers,plant,recover,end].sort((a,b)=>a-b);
+const gripRoll=31.03*rad;
+export const markers=[0,1.08,release,bounce,hit,2.21,wall], bounds=[0,.36,1.16,1.43,1.86,2.055,2.65,end];
 export const steps=[[-1,-.15,35.56,0,0,6],[1,.15,35.34,0,0,16],[-1,-.14,34.92,.25,.78,9],[1,.16,34.01,.75,1.26,58],[-1,-.17,33.23,1.21,plant,12],[1,.24,32.78,2.01,recover,12]];
 function foot(t,s){
  let feet=steps.filter(x=>x[0]==s),[_,x,z,,,a]=feet[0],lift=0,tilt=0;
@@ -57,7 +56,7 @@ export function pose(t,error=''){
  let swingT=error==='tarde'?t-.105*ease((t-1.42)/.24)*(1-ease((t-2.28)/.4)):t;
  let [wx,wy,wz,az,el]=curve(swingT,[
  [0,.43,.115,-.32,31,32],[.41,.4,.18,-.4,28,29],[.76,.39,.228,-.49,18,37],
- [1.05,.41,.13,-.28,42,30],[1.26,.415,.212,.04,79,44],[release,.392,.29,.269,99,53],
+ [1.05,.41,.13,-.28,42,30],[1.20,.415,.212,.04,79,44],[release,.392,.29,.269,99,53],
  [1.60,.37,.45,.54,112,74],[1.73,.358,.497,.6,127,72],[1.80,.397,.479,.607,148,63],
  [1.87,.553,.342,.488,164,9],[1.917,.70,.207,.25,160,-14],
  [1.968,.767,.125,-.123,130,-22],[2,.68,.148,-.503,79.7,-18],
@@ -70,8 +69,8 @@ export function pose(t,error=''){
  let grip=add(rs,unit(reach),reachLimit),shaft=add(mul(forward(az*rad),cos(el*rad)),up,sin(el*rad));
  let blade=add(grip,shaft,bladeLength);
  let [lx,ly,lz]=curve(t,[[0,-.139,.182,-.453],[.45,-.083,.143,-.405],[.78,-.237,.121,-.306],
- [1.05,-.067,.215,-.46],[1.31,.307,.383,-.561],[release,.36,.178,-.569],
- [1.455,.390,.064,-.533],[1.66,.348,.18,-.595],[1.78,.261,.29,-.702],
+ [1.05,-.067,.215,-.46],[1.23,.307,.383,-.561],[release,.36,.178,-.569],
+ [1.325,.390,.016,-.533],[1.66,.348,.18,-.595],[1.78,.261,.29,-.702],
  [1.90,.058,.33,-.683],[1.98,-.242,.324,-.49],[2.08,-.282,.306,-.385],
  [2.22,-.357,.23,-.245],[2.41,-.412,.206,-.316],[2.71,-.19,.233,-.456],[end,-.157,.205,-.452]]);
  let palm=v(pelvis,[lx,ly,lz]);
@@ -101,11 +100,13 @@ export function pose(t,error=''){
  const handX=cross(shaft,handZ);
  const normal=add(mul(handZ,cos(gripRoll)),handX,sin(gripRoll));
  const width=cross(normal,shaft);
- let gaze=curve(t,[[0,3,4],[.88,7,9],[release,30,34],[1.68,49,56],[1.86,56,40],[2,57,29],[2.08,26,10],[2.23,1,-1],[wall,-2,-3],[end,-10,5]]);
+ let gaze=curve(t,[[0,3,4],[.88,7,9],[release,30,34],[bounce,49,56],[1.86,56,40],[2,57,29],[2.08,26,10],[2.23,1,-1],[wall,-2,-3],[end,-10,5]]);
  return {openHand:ease((t-release+.06)/.15),pelvis,neck,lat,axis,chest,h,rot,legs,arms,gaze,blade,grip,shaft,width,normal,palm,handX,handZ}
 }
 const start=add(pose(release).palm,[0,-.053,0],1),p=pose(hit),contact=add(p.blade,p.normal,-(radius+halfThickness));
-export const drop=lerp(start,contact,.50);drop[1]=radius;
+export const drop=lerp(start,contact,.31);drop[1]=radius;
+export const apex=(hit+bounce)/2+(contact[1]-radius)/(9.81*(hit-bounce));
+export const stops=[...markers,plant,apex,recover,end].sort((a,b)=>a-b);
 const land=[-3.1,radius,19.5],out=wall-hit,back=end-wall;
 const target=[(land[0]*out+contact[0]*back)/(out+back),
  (contact[1]*back+radius*out)/(out+back)+4.905*out*back,radius];
@@ -116,7 +117,7 @@ export function ballAt(t,error=''){
  if(error==='cerca'){b[0]-=.372;c[0]-=.55}
  if(t<=bounce)return arc(start,b,bounce-release,(t-release)/(bounce-release));
  if(t<=hit)return arc(b,c,hit-bounce,(t-bounce)/(hit-bounce));
- if(error){let dt=t-hit;return [c[0]+dt*.65,max(radius,c[1]+dt*.91-4.905*dt*dt),c[2]-dt*.93]}
+ if(error){let dt=t-hit;return [c[0]+dt*.65,max(radius,c[1]+dt*((c[1]-radius)/(hit-bounce)-4.905*(hit-bounce))-4.905*dt*dt),c[2]-dt*.93]}
  if(t<=wall)return arc(contact,target,wall-hit,(t-hit)/(wall-hit));
  return arc(target,land,end-wall,(t-wall)/(end-wall))
 }

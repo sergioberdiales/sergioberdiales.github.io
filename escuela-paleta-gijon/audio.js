@@ -1,4 +1,4 @@
-import {bounce,hit,wall,end} from './motion.js'
+import {bounce,hit,wall,end} from './motion.js?v=9'
 
 // Each row is a time, peak, transient strength and damped modes [Hz, gain, decay ms].
 // Keep the impulses in real time even when the demonstration runs at quarter speed.

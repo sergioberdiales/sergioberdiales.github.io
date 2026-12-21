@@ -1,5 +1,5 @@
 import {grain,grainWidth,grainHeight,grainDensity} from './equipment.js?v=7'
-import {pose,ballAt,steps,radius,batLength,heel,recover,plant,bounce,release,hit,wall,end,rad,up,unit,add,sub,cross,dot,mul,len,cos,sin,right,forward,lerp,clamp,ease,mix,PI,min,max,abs} from './motion.js'
+import {pose,ballAt,steps,radius,batLength,heel,recover,plant,bounce,apex,release,hit,wall,end,rad,up,unit,add,sub,cross,dot,mul,len,cos,sin,right,forward,lerp,clamp,ease,mix,PI,min,max,abs} from './motion.js?v=9'
 import {athlete} from './player.js?v=7'
 const canvas=document.querySelector('canvas'),g=canvas.getContext('2d',{alpha:false}),model=document.createElement('canvas'),ctx=model.getContext('2d');
 const light=unit([.65,1.4,-.54]),origin=[0,0,0],left=-4.4,cream='#fff0c8',gold='#ffd158',ink='#143a3b';
@@ -306,20 +306,20 @@ function ball(t,ghost=false){
  let glow=g.createRadialGradient(x,y,0,x,y,r*3.4);glow.addColorStop(0,c+'bb');glow.addColorStop(1,c+'00');oval(x,y,r*3.4,r*3.4,glow);
  oval(x,y,r+1,r+1,'#334b27');
  let fill=g.createRadialGradient(x-r*.36,y-r*.39,0,x,y,r);fill.addColorStop(0,'#ffffef');fill.addColorStop(.58,c);fill.addColorStop(1,ghost?'#ff4529':'#b4ce23');oval(x,y,r,r,fill);
- if(!ghost&&opts.labels&&M<.2&&t>=1.31&&t<2.02){
+ if(!ghost&&opts.labels&&M<.2&&t>=release-.06&&t<2.02){
  g.strokeStyle='#f6ffba';g.lineWidth=1.4;g.beginPath();g.arc(x,y,r+5,0,PI*2);g.stroke();
- if(t<1.755||t>=1.88||opts.compare)callout([x,y,z],t<1.45?'Suelta':t<1.61?'Bajada':t<1.73?'Bote':t<1.978?'Subida':'Impacto',opts.hand)
+ if(t<1.755||t>=1.88||opts.compare)callout([x,y,z],t<release+.045?'Suelta':t<bounce-.04?'Bajada':t<bounce+.04?'Bote':t<apex-.025?'Subida':t<=apex+.005?'Cima':t<hit-.001?'Descenso':'Impacto',opts.hand)
  }
 }
 export function render(t){
  let p=pose(t);camera(t,p);arena();guides(p,t);
  raster(p);
- if(opts.compare&&t>=1.38&&t<2.55){if(opts.compare==='tarde')raster(pose(t,opts.compare),true);ball(t,true)}
+ if(opts.compare&&t>=release&&t<2.55){if(opts.compare==='tarde')raster(pose(t,opts.compare),true);ball(t,true)}
  ball(t);
  if(opts.labels&&M<.1){
  if(t<.36)callout(P(p.grip),'Agarre',-opts.hand,'#fff6d2');
  else if(t<1.18)callout(P(p.legs[t<.78?1:0].ankle),'Apoyo',-1,'#b4eeff');
- else if(t<1.60)callout(P(p.blade),'Armado',-opts.hand,'#ffd079');
+ else if(t<bounce-.04)callout(P(p.blade),'Armado',-opts.hand,'#ffd079');
  else if(t>=1.755&&t<1.88&&!opts.compare)callout(P(p.legs[0].ankle),'Apoyo',-1,'#b4eeff');
  else if(t>=2.38&&t<2.66)callout(P(p.legs[1].ankle),'Recuperación',-1,'#b4eeff');
  else if(t>=2.06&&t<2.35)callout(P(p.blade),'Terminación',1,'#fff6d2')

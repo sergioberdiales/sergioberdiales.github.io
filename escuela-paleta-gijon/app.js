@@ -1,6 +1,6 @@
-import {soundboard} from './audio.js?v=5'
-import {opts,resize,render,approachAngle,inspect} from './view.js?v=8'
-import {example,markers,bounds,end,hit,clamp,stops,plant,recover,wall,bounce} from './motion.js'
+import {soundboard} from './audio.js?v=9'
+import {opts,resize,render,approachAngle,inspect} from './view.js?v=9'
+import {example,markers,bounds,end,hit,clamp,stops,plant,recover,wall,bounce,apex} from './motion.js?v=9'
 const $=s=>document.getElementById(s),icons={
  volume:'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14',
  mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
@@ -26,8 +26,8 @@ const phases=[
  ['Posición y empuñadura','Flexiona las rodillas. Sujeta el mango con la derecha y la pelota con la izquierda, con las manos separadas. Mira al frontis.'],
  ['Aproximación','Empieza con pasos cortos y gana ritmo. Llega al apoyo derecho con espacio para botar detrás de la raya.'],
  ['Suelta y armado','Mientras giras los hombros y llevas la paleta atrás, suelta la pelota delante de ti, hacia el lado de la paleta.'],
- ['Bote y apoyo','Haz que bote detrás de la raya de 33 m, sin tocarla. Mientras sube la pelota, apoya el pie izquierdo delante.'],
- ['Giro e impacto','Gira desde la cadera y pasa el peso al pie izquierdo. Golpea por delante y a tu derecha mientras sube la pelota.'],
+ ['Bote y apoyo','Haz que bote detrás de la raya de 33 m, sin tocarla. Adelanta el pie izquierdo durante la subida y espera a que la pelota alcance su punto más alto.'],
+ ['Giro e impacto','Gira desde la cadera y pasa el peso al pie izquierdo. Golpea por delante y a tu derecha justo cuando la pelota empieza a bajar.'],
  ['Final y recuperación','Deja que la paleta suba y cruce el cuerpo. Da un paso con el pie derecho y vuelve a equilibrarte para la devolución.'],
  ['Trayectoria','Si nadie resta de aire, busca el primer bote entre las rayas. Hasta 14 m es falta. Desde 24,5 m es pasa. Solo puedes repetir una vez.']
 ]
@@ -38,6 +38,7 @@ function explain(i){
 }
 const moments={
  3:[['Bote',bounce],['Apoyo',plant]],
+ 4:[['Cima',apex],['Impacto',hit]],
  5:[['Final',markers[5]],['Equilibrio',recover]],
  6:[['Frontis',wall],['Bote',end]]
 }
@@ -96,7 +97,7 @@ function update(){
   if(b.getAttribute('aria-pressed')!==String(on)) b.setAttribute('aria-pressed',String(on))
  }
  if($('time').lastElementChild.textContent!==duration)$('time').lastElementChild.textContent=duration;
- $('seek').value=Math.round(t*100);$('line').style.width=(opts.compare?(t-1.36)/.64:t/end)*100+'%';
+ $('seek').value=Math.round(t*100);$('line').style.width=(opts.compare?(t-1.26)/.74:t/end)*100+'%';
  $('seek').setAttribute('aria-valuetext',fmt(t)+' segundos. '+titles[phase]);
 }
 function icon(){let msg=playing?'Pausar':'Reproducir';$('play').title=msg;$('play').setAttribute('aria-label',msg);$('play').innerHTML=svg(playing?'pause':'play')}
@@ -105,13 +106,13 @@ function start(){
  if(playing){stop();return}
  sounds.unlock();
  if(opts.orbit&&t>=end)setCam(0);
- if(opts.compare){if(t>=hit||t<1.36)t=1.36;trial=true}
+ if(opts.compare){if(t>=hit||t<1.26)t=1.26;trial=true}
  else if(loop===2)t=bounds[phase];
  else if(initial||t>=end)t=0;
  goal=guided&&!trial?(stops.find(m=>m>t+.0001)??end):end;
  initial=false;playing=true;last=performance.now();icon();update()
 }
-function seek(n){stop();initial=false;t=opts.compare?Math.max(1.36,Math.min(hit,n)):clamp(n/end)*end;update()}
+function seek(n){stop();initial=false;t=opts.compare?Math.max(1.26,Math.min(hit,n)):clamp(n/end)*end;update()}
 function frame(now){
  if(playing){
  const before=t;
@@ -174,14 +175,14 @@ function compare(mode){
  stop();setGuided(false);opts.compare=mode;$('errors').hidden=!mode;$('compare').classList.toggle('on',!!mode);$('compare').setAttribute('aria-expanded',!!mode);
  if(mode){
  rate=.25;$('speed').querySelector('span').textContent='0,25×';
- $('seek').min=136;$('seek').max=200;
+ $('seek').min=126;$('seek').max=200;
  initial=false;setCam(mode==='cerca'?3:1);t=hit;opts.ball=true;loop=0;$('repeat').classList.remove('on');$('repeat').querySelector('small').textContent='';
  $('near').classList.toggle('on',mode==='cerca');$('late').classList.toggle('on',mode==='tarde');
  $('errors').querySelector('p').textContent=mode==='cerca'?'La pelota naranja bota demasiado cerca del cuerpo. Compara el espacio que queda para pasar la paleta con el de la pelota amarilla.':'En naranja, la paleta aún está atrás cuando la pelota llega al punto de impacto. Observa cuándo empieza a bajar el brazo.';
  document.body.classList.add('comparing');document.querySelector('aside').scrollTop=0;window.scrollTo(0,0);
  }else {document.body.classList.remove('comparing');$('seek').min=0;$('seek').max=Math.round(end*100);restore()}update()
 }
-$('compare').onclick=()=>compare(opts.compare?'':'cerca');$('near').onclick=()=>compare('cerca');$('late').onclick=()=>compare('tarde');$('again').onclick=()=>{stop();t=1.36;rate=.25;$('speed').querySelector('span').textContent='0,25×';start()};
+$('compare').onclick=()=>compare(opts.compare?'':'cerca');$('near').onclick=()=>compare('cerca');$('late').onclick=()=>compare('tarde');$('again').onclick=()=>{stop();t=1.26;rate=.25;$('speed').querySelector('span').textContent='0,25×';start()};
 function expand(){let expanded=document.body.classList.toggle('expanded');$('full').innerHTML=svg(expanded?'shrink':'full');$('full').title=expanded?'Reducir visor':'Ampliar visor';$('full').setAttribute('aria-label',$('full').title)}
 $('full').onclick=expand;$('help').onclick=()=>{stop();$('about').showModal()};$('close').onclick=()=>$('about').close();
 document.onkeydown=e=>{
