@@ -45,7 +45,7 @@ const today=epoca.key==='actualidad',before=epoca.key==='colegio'
 document.title='La Inmaculada · '+epoca.label
 $('#era').textContent=epoca.label
 $('#eraSubtitle').textContent=epoca.subtitle
-$('#back').href=today?'./actualidad.html':before?'./?epoca=colegio':'./'
+$('#back').href=today?'./actualidad.html?dia':before?'./1936.html?epoca=colegio':'./1936.html'
 const gallery=$('.source a')
 gallery.href=enlace('galeria')
 gallery.textContent='Galería de '+epoca.count+' imágenes'

@@ -1,319 +1,106 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091834">
 <meta name="author" content="Sergio Berdiales Nortes">
-<meta name="theme-color" content="#e9e8e3">
-<title>La Inmaculada de Gijón en 1936 · Maqueta 3D interactiva</title>
-<meta name="description" content="Explora en 3D cómo quedó el colegio tras los combates de agosto de 1936.">
+<title>Navidad en La Inmaculada · Gijón en 3D</title>
+<meta name="description" content="Enciende las luces de Navidad del colegio de la Inmaculada de Gijón. Recorre la maqueta actual en 3D y descubre cómo era en 1932 y 1936.">
+<link rel="icon" href="navidad/estrella.svg" type="image/svg+xml">
+<link rel="canonical" href="https://sergioberdiales.github.io/inmaculada-gijon-1936/">
+<meta property="og:url" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_ES">
-<meta property="og:title" content="La Inmaculada de Gijón en 1936 · Maqueta 3D interactiva">
-<meta property="og:description" content="Explora en 3D cómo quedó el colegio tras los combates de agosto de 1936.">
-<meta property="og:url" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/">
-<link rel="canonical" href="https://sergioberdiales.github.io/inmaculada-gijon-1936/">
-<meta property="og:image" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/assets/inmaculada-gijon-1936.jpg">
-<meta property="og:image:secure_url" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/assets/inmaculada-gijon-1936.jpg">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Vista de la recreación en 3D del colegio de la Inmaculada de Gijón en agosto de 1936.">
+<meta property="og:title" content="Navidad en La Inmaculada · Gijón en 3D">
+<meta property="og:description" content="Enciende las luces de Navidad del colegio y descubre la felicitación.">
+<meta property="og:image" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/navidad/postal.jpg">
+<meta property="og:image:alt" content="La Inmaculada de Gijón, con el abeto de la explanada y la fachada iluminada por Navidad.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="La Inmaculada de Gijón en 1936 · Maqueta 3D interactiva">
-<meta name="twitter:description" content="Explora en 3D cómo quedó el colegio tras los combates de agosto de 1936.">
-<meta name="twitter:image" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/assets/inmaculada-gijon-1936.jpg">
-<meta name="twitter:image:alt" content="Vista de la recreación en 3D del colegio de la Inmaculada de Gijón en agosto de 1936.">
-<link rel="preload" href="./assets/serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./estilo.css?v=epocas1">
-<style>
-#today,#school{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;opacity:0}
-#today,#school,#vista{transition:opacity .62s ease}
-#viewer.restored #school{opacity:1}
-#viewer.restored #vista{opacity:0}
-#epochRow{display:flex;align-items:center;gap:10px;margin-top:16px;pointer-events:auto;width:max-content;text-shadow:none}
-#epochs,#gardenLink{display:inline-flex;align-items:center;background:#fffef9f5;border:var(--edge);border-radius:32px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
-#epochs{padding:4px;gap:2px}
-#epochs button,#gardenLink,.gardenSmall{font:700 .93rem DM,Arial,sans-serif;pointer-events:auto;text-decoration:none;text-shadow:none;white-space:nowrap;justify-content:center}
-#epochs button{min-height:40px;padding:0 18px;font-variant-numeric:tabular-nums;border-radius:26px;position:relative;color:#43463e}
-#epochs button:hover{background:#eeeae1}
-#epochs button[aria-pressed=true]{color:#fffef9;background:var(--accent);box-shadow:0 2px 6px #382a181a;cursor:default}
-#epochs [data-era="1"]{--accent:#354d3d}
-#epochs [data-era="0"]{--accent:#914425}
-#epochs [data-era="2"]{--accent:#225852}
-#epochs button:disabled{cursor:progress;opacity:1}
-#epochs button[aria-busy=true]::before{content:"";position:absolute;bottom:3px;left:25%;width:50%;height:2px;background:var(--accent);border-radius:3px;animation:wait .8s ease-in-out infinite alternate}
-@keyframes wait{from{transform:scaleX(.25);opacity:.5}to{transform:scaleX(1);opacity:1}}
-#gardenLink{color:#354d3d;gap:7px;min-height:44px;padding:0 14px}
-#gardenLink:hover{background:white}
-.gardenSmall{display:inline-flex;align-items:center;background:#354d3d;color:#fffef6;border-radius:30px;min-height:44px;box-shadow:0 3px 12px #24382720}
-.gardenSmall:hover{background:#203a2b}
-#viewer header.compact{opacity:1}
-header.compact>:not(#epochRow),header.compact #gardenLink,header.compact #palmLink{display:none}
-header.compact #epochRow{margin-top:0}
-#epochError{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);background:var(--paper);border-radius:18px;padding:18px;max-width:90vw;box-shadow:var(--shadow)}
-.gardenSmall{margin-top:11px;font-size:.88rem;padding:10px 15px}
-#epochTwin{position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 calc(100% - var(--frac)) 0 0)}
-#comparison.epochs #pair{background:#eeeae1}
-#comparison.epochs #pair img{display:none}
-#comparison.epochs #twin{clip-path:inset(0 0 0 var(--frac))}
-#comparison.epochs #matchView{min-width:180px;white-space:nowrap}
-@media(max-aspect-ratio:4/5){
- #comparison.epochs{width:94vw;min-width:0;padding:14px}
- #comparison.epochs #comparisonTitle{font-size:clamp(21px,5vw,29px)}
- #comparison.epochs .compareHelp{font-size:.87rem;margin:5px 0 10px}
- #comparison.epochs .compareFoot{margin-top:10px;gap:8px}
- #comparison.epochs .compareFoot p{display:none}
-}
-#comparison:not(.epochs) #epochTwin{display:none}
-@media(max-width:1050px),(max-aspect-ratio:4/5){
- #epochRow{margin-top:10px;gap:7px}
- #epochs button{font-size:.87rem;min-height:36px;padding:0 14px}
- #gardenLink{min-height:40px;padding:0 12px;font-size:.86rem}
- #gardenLink svg{width:18px;height:18px}
-}
-@media(max-width:570px){
- #epochs{padding:3px;gap:1px}
- #epochs button{font-size:clamp(13px,3.55vw,14px);padding:0 clamp(9px,2.9vw,14px)}
- #gardenLink{padding:0 11px;font-size:.81rem;gap:5px}
- #epochRow{gap:6px}
- header.compact #epochs button{font-size:13px;padding:0 9px}
- header.compact{top:calc(env(safe-area-inset-top) + 17px)}
-}
-@media(max-width:373px){
- header{left:12px}.eyebrow{letter-spacing:.07em}
- #gardenLink svg{display:none}
- #gardenLink{padding:0 9px}
-}
-@media(max-width:325px){#epochs button,header.compact #epochs button{padding:0 8px}}
-@media(max-height:570px) and (orientation:landscape){
- #epochRow{margin-top:5px}
- #epochs button{min-height:32px;padding:0 12px;font-size:.83rem}
- #gardenLink{min-height:36px;font-size:.81rem}
-}
-@media(prefers-reduced-motion:reduce){
- #today,#school,#vista{transition:none}
- #epochs button[aria-busy=true]::before{animation:none}
-}
-#viewer.present #today{opacity:1}
-#viewer.present #vista{opacity:0}
-#changePair{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;background:#fffdf6f5;color:#244e4c;border:var(--edge);font:700 .93rem DM,Arial,sans-serif;pointer-events:auto;border-radius:30px;padding:10px 15px;box-shadow:0 3px 12px #24382720}
-#changePair:hover{background:#e8f1ed}
-#changePair[aria-busy=true]{opacity:.55}
-.present .eyebrow{color:#265c56}
-#comparison.epochs:has(#changePair:not([hidden])) .compareFoot{flex-direction:row;justify-content:flex-end}
-#comparison.epochs #changePair{min-height:41px;white-space:nowrap;margin-right:auto}
-@media(max-width:570px){
- #comparison.epochs #matchView,#comparison.epochs #changePair{padding:7px 12px;min-width:0;font-size:clamp(12px,3.48vw,14px)}
-}
-@media(max-width:374px){#matchView svg{display:none}}
-#accessViews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:12px}
-#accessViews button{background:#e5ebe3;color:#254937;min-height:37px;border-radius:20px;font-size:.86rem;font-weight:700;line-height:1.04;padding:6px 10px}
-#accessViews button:hover,#accessViews button:focus-visible{color:white;background:#354d3d}
-#details:has(#accessViews:not([hidden])){width:304px}
-@media(max-width:795px),(max-aspect-ratio:4/5){
- #accessViews{margin-top:8px;gap:4px}
- #accessViews button{font-size:.8rem;min-height:35px;padding:6px}
-}
-@media(max-height:570px) and (orientation:landscape){
- #accessViews{margin-top:6px;gap:4px}
- #accessViews button{font-size:.76rem;min-height:30px}
- #details:has(#accessViews:not([hidden])){max-width:212px}
- #details:has(#accessViews:not([hidden])) #place p{display:none}
-}
-/* El crédito forma parte del pie, sin tapar la maqueta ni interceptar gestos. */
-#credit{position:absolute;inset:auto 0 calc(env(safe-area-inset-bottom) + 7px);text-align:center;pointer-events:none;color:#535349;font:400 13px/1.25 DM,Arial,sans-serif;text-shadow:0 0 4px #fff,0 0 9px #fff}
-#credit b{font-weight:700}
-#credit i{font-style:normal;color:var(--ochre);padding:0 5px}
-#spinwrap{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
-#district{padding:0 17px}
-#district[aria-pressed=true]{background:#35463c;color:#fffef9}
-#district[aria-pressed=true]:hover{background:#465b4f}
-#palmLink{gap:7px;min-height:44px;background:#fffcf5;color:#26564e;border:var(--edge);font-size:.92rem;font-weight:700;box-shadow:var(--shadow);border-radius:24px;padding:0 14px}
-#palmLink:hover{background:#e6efe7}
-#palmSource{display:inline-block;font-size:.86rem;font-weight:700;color:#255850;margin:10px 0 2px}
-#palmSource[hidden]{display:none}
-#details:has(#palmSource:not([hidden])){border-top:4px solid #39675b}
-#details:has(#palmSource:not([hidden])) #place strong{color:#254c44}
-#streets{pointer-events:none;position:absolute;inset:0;overflow:hidden}
-#streets span{position:absolute;white-space:nowrap;letter-spacing:.025em;font:700 13px DM,Arial,sans-serif;background:#fffdf1f2;color:#393931;box-shadow:0 1px 5px #342e2140;padding:3px 9px;border-radius:20px;transform-origin:50% 50%}
-.panel .byline{font-size:.92rem;padding-left:14px;border-left:3px solid #b9a891}
-.panel .palmStory{padding:15px 18px;background:#edf1e8;border-left:3px solid #39675b;color:#294939}
-#details:not([hidden])~#spinwrap #district{display:none}
-@media(min-width:796px) and (max-height:720px){:root{--bottom:29px}}
-@media(max-width:950px){#district{padding:0;width:46px}#district span{display:none}}
-@media(max-width:795px),(max-aspect-ratio:4/5){
- :root{--bottom:calc(env(safe-area-inset-bottom) + 32px)}
- #palmLink{font-size:.82rem;padding:0 11px;gap:5px;min-height:40px}
- #palmLink svg{width:18px;height:18px}
- #credit{font-size:12px;bottom:calc(env(safe-area-inset-bottom) + 8px)}
- #credit i{padding:0 3px}
- #credit .extended{display:none}
- #district{width:42px}
- #streets span{font-size:11px;padding:2px 6px}
- #hint{font-size:.77rem}
-}
-@media(max-width:374px){#palmLink svg{display:none}#palmLink{padding:0 9px}#credit{font-size:11.5px}#hint{font-size:.71rem}}
-@media(max-height:570px) and (orientation:landscape){
- :root{--bottom:calc(env(safe-area-inset-bottom) + 24px)}
- #district{width:37px;padding:0}#district span{display:none}
- #credit{font-size:11.5px;bottom:calc(env(safe-area-inset-bottom) + 4px)}
- #details{bottom:calc(var(--bottom) + 57px);max-height:calc(100% - var(--bottom) - 125px);overflow:auto}
- #palmLink{min-height:36px;font-size:.8rem}
-}
-#viewer:has(header.compact) #credit{display:table;width:max-content;max-width:100%;margin:auto;background:#fbfaf6ec;border-radius:20px;padding:3px 11px;text-shadow:none}
-@media(min-width:796px) and (min-aspect-ratio:4/5){
- #viewer.plan header>:not(#epochRow){display:none}
- #viewer.plan #epochRow{margin-top:0}
-}
-@media(max-width:795px),(max-aspect-ratio:4/5){
- #palmSource{font-size:.8rem;margin-top:8px}
- #details:has(#palmSource:not([hidden])) #place p{font-size:.875rem;line-height:1.42}
- #details:has(#palmSource:not([hidden])) .gardenSmall{font-size:.8rem;margin-top:8px;min-height:37px;padding:8px 12px}
- #spinwrap{gap:6px}
-}
-@media(max-height:570px) and (orientation:landscape){
- #details:has(#palmSource:not([hidden])){bottom:calc(var(--bottom) + 52px);overflow-y:auto;max-height:calc(100% - var(--bottom) - 117px)}
- #palmLink{padding:0 10px}
-}
-</style>
+<script>
+  // Los enlaces de las épocas históricas y sus encuadres siguen abriendo el visor documental.
+  const link=new URL(location.href), periodo=link.searchParams.get('epoca');
+  if((periodo!==null&&periodo!=='actualidad')||link.searchParams.has('dia')||/^#(entrada|patio|planta|iglesia|cadenas|rampa|monumento)$/.test(link.hash)){
+    const actual=periodo==='actualidad'||link.searchParams.has('dia')||/^#(entrada|iglesia|cadenas|rampa|monumento)$/.test(link.hash);
+    location.replace((actual?'./actualidad.html':'./1936.html')+link.search+link.hash);
+  }
+</script>
+<link rel="preload" href="assets/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="navidad/noche.css?v=1">
 </head>
 <body>
-<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
-<symbol id="compare" viewBox="0 0 24 24"><path d="M12 2v20M9 5H3v14h6m6 0h6V5h-6M3 16l4-4 2 2m6 0 2-2 4 4"/><circle cx="7.5" cy="8.5" r=".72"/></symbol>
-<symbol id="book" viewBox="0 0 24 24"><path d="M12 5Q7 2 2 4v15q5-2 10 1 5-3 10-1V4q-5-2-10 1v15"/></symbol>
-<symbol id="full" viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></symbol>
-<symbol id="restore" viewBox="0 0 24 24"><path d="M3 9h6V3m12 6h-6V3M9 21v-6H3m12 6v-6h6"/></symbol>
-<symbol id="home" viewBox="0 0 24 24"><path d="m12 2 9.5 5.3v9.4L12 22l-9.5-5.3V7.3ZM2.5 7.3 12 13l9.5-5.7M12 13v9"/></symbol>
-<symbol id="iglesia" viewBox="0 0 24 24"><path d="M12 1v5M9.8 3H14M4 21V11l8-5.5 8 5.5v10ZM10 21v-4a2 2 0 1 1 4 0v4M7.3 15v2.5M16.7 15v2.5"/><circle cx="12" cy="11" r="1.25"/></symbol>
-<symbol id="patio" viewBox="0 0 24 24"><path d="M2 5h20M3 8h18v13h-2v-7.5a3 3 0 0 0-6 0V21h-2v-7.5a3 3 0 0 0-6 0V21H3ZM2 21h4m4 0h4m4 0h4"/></symbol>
-<symbol id="muro" viewBox="0 0 24 24"><path d="M3 15V4l13 3v10.5zM3 15l6 6 13-2-6-5M9 5.5v10.6M3 8l13 3"/></symbol>
-<symbol id="plano" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h10m3 0h5M9 9v5m0 3v4m6-12v6h6"/></symbol>
-<symbol id="center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
-<symbol id="plus" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15"/></symbol>
-<symbol id="minus" viewBox="0 0 24 24"><path d="M4.5 12h15"/></symbol>
-<symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14m-14 0L19 5"/></symbol>
-<symbol id="orbit" viewBox="0 0 24 24"><path d="M15 7.5c4 .6 7 2.4 7 4.6 0 3-4.5 5.1-10 5.1S2 15 2 12c0-2.7 4.1-4.8 9-5M8 4l3.5 3L8 10.1"/></symbol>
-<symbol id="pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
-<symbol id="marks" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
-<symbol id="hand" viewBox="0 0 24 24"><path d="M6.5 12V6.4a1.6 1.6 0 1 1 3.2 0V11 4a1.6 1.6 0 1 1 3.2 0v7-5.2a1.6 1.6 0 1 1 3.2 0V12 8.6a1.6 1.6 0 1 1 3.2 0v5.6c0 5-2.9 7.5-7.4 7.5a8 8 0 0 1-6.3-3.1l-3.1-4.7A1.7 1.7 0 0 1 5 11.6l1.5 1.6Z"/></symbol>
-<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5"/></symbol>
-<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.5"/></symbol>
-<symbol id="todayIcon" viewBox="0 0 24 24"><path d="M3 21h18M5 21V8h14v13M3 8l9-5 9 5ZM8 12h1m6 0h1M8 16h1m6 0h1m-4 5v-6"/></symbol>
-<symbol id="field" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"/><circle cx="12" cy="12" r="3"/><path d="M12 5v14M2 9h3v6H2m20 0h-3V9h3"/></symbol>
-<symbol id="blocks" viewBox="0 0 24 24"><path d="M2 21h20M3 21V9l4-3 4 3v12M11 21V3h9v18M6 12h2m-2 3h2m-2 6v-3h2v3M14 7h3m-3 4h3m-3 4h3m-3 4h3"/></symbol>
-<symbol id="palm" viewBox="0 0 24 24"><path d="M7 22h9m-6 0c-.5-5 .3-10 3-14m0 0C11 4 6 3 3 6c4 0 6 1 7 2m3 0c-5-1-9 2-10 7 2-3 5-5 10-7Zm0 0c1-5 5-6 8-5-3 1-5 3-5 4m-3 1c3-2 8-1 9 4-2-2-5-3-9-4Zm0 0c3 0 6 3 5 8-1-3-3-6-5-8Z"/></symbol>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="estrella" viewBox="0 0 42 50"><path d="M21 0q1 23 19 24-18 1-19 26Q20 25 2 24 20 23 21 0" fill="currentColor" stroke="none"/><path d="M8 11l8 8m10 10 8 8M8 37l8-8m10-10 8-8M12 20l-3-1m20 1 4-1M17 33l-1 3m9-21 1-3m-9 3-1-3m9 21 1 3M12 28l-3 1m20-1 4 1"/></symbol>
+<symbol id="bulb" viewBox="0 0 32 32"><path d="M12.8 23c0-3.7-4.1-4.3-4.1-9.2a7.3 7.3 0 0 1 14.6 0c0 4.9-4.1 5.5-4.1 9.2zM13 26h6m-4.7 2.8h3.4M16 23v-7m0 0-2.5-2.5M16 16l2.5-2.5M16 1v2.3M7 5l1.5 1.6M3 14h2.3M7 23l1.5-1.6M25 5l-1.5 1.6M29 14h-2.3M25 23l-1.5-1.6"/></symbol>
+<symbol id="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+<symbol id="flake" viewBox="0 0 24 24"><path d="M12 1v22M9 3.5l3 3 3-3m-6 17 3-3 3 3M2.5 6.5l19 11M3 10.3l4.3-1.1L6.2 5m11.6 14-1.1-4.2 4.3-1.1M2.5 17.5l19-11M3 13.7l4.3 1.1L6.2 19M17.8 5l-1.1 4.2 4.3 1.1"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+<symbol id="restore" viewBox="0 0 24 24"><path d="M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4"/></symbol>
+<symbol id="fa" viewBox="0 0 24 24"><path d="M1 21h22M2 21V8l5-3 5 3v13M2 9h10m0 1h10v11M4 17h6m-5 4v-4h4v4M5 12v2m4-2v2M15 13v1m4-1v1m-4 3v1m4-1v1M7 5V2"/></symbol>
+<symbol id="fir" viewBox="0 0 24 24"><path d="M12 4 6 11h2.8L4.9 16H8l-4 4h16l-4-4h3.1l-3.9-5H18L12 4Zm0 16v2m0-21v3m-1.7-2 3.4.1M8 12q2 2 7 2"/></symbol>
+<symbol id="ch" viewBox="0 0 24 24"><path d="M12 1v6m-2.4-4h4.8M4 21V12l8-6 8 6v9M2 21h20M10 21v-4a2 2 0 0 1 4 0v4M7 14v2m10-2v2"/><circle cx="12" cy="11.5" r="1"/></symbol>
+<symbol id="court" viewBox="0 0 24 24"><path d="M2 20h20M3 20V7h18v13M2 5h20M3 14a3 3 0 0 1 6 0v6-6a3 3 0 0 1 6 0v5-5a3 3 0 0 1 6 0v6"/></symbol>
+<symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2zm0 20V12l9-5M3 7l9 5"/></symbol>
+<symbol id="repeat" viewBox="0 0 24 24"><path d="M4 9a9 4.7 0 1 0 9-2.6M4 5v4h4M12 9v9"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.6 10.6 7.8-4.2M7.6 13.4l7.8 4.2"/></symbol>
 </defs></svg>
-<main id="viewer">
-<canvas id="vista" tabindex="0" aria-label="Maqueta 3D del colegio de la Inmaculada. Usa las flechas para girar, más y menos para ampliar y la tecla Inicio para volver al conjunto."></canvas>
-<canvas id="school" aria-hidden="true"></canvas>
-<canvas id="today" aria-hidden="true"></canvas>
-<div class="grain"></div><div id="streets" hidden aria-hidden="true"><span>Campo Sagrado</span><span>Hermanos Felgueroso</span><span>Cabrales</span></div><div id="pins"></div>
+<main class="pending">
+<div id="sky" aria-hidden="true"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<canvas id="horizon" aria-hidden="true"></canvas>
+<div id="greeting" hidden><img alt="Feliz Navidad" src="navidad/feliz.svg"></div>
+<canvas id="view" tabindex="0" aria-label="Maqueta 3D del colegio actual. Arrastra para girar, usa la rueda para acercarte o pulsa las flechas y los signos más y menos."></canvas>
+<div id="poster" aria-hidden="true"></div>
+<div class="vignette"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="load" role="status"><i></i>Preparando la maqueta</div>
 <header>
- <div class="eyebrow"><span></span>Gijón <i></i> <b id="period">Agosto de 1936</b></div>
- <h1>La Inmaculada</h1>
- <p id="subtitle">Ruinas del cuartel del Simancas</p>
-<div id="epochRow">
-<div id="epochs" role="group" aria-label="Época del colegio">
- <button type="button" data-era="1" aria-pressed="false" disabled>1932</button>
- <button type="button" data-era="0" aria-pressed="true" disabled>1936</button>
- <button type="button" data-era="2" aria-pressed="false" disabled>Actualidad</button>
+<div class="brand"><svg aria-hidden="true"><use href="#estrella"/></svg><div><h1>La Inmaculada</h1><p>Navidad en Gijón</p></div></div>
+<div id="epochs" class="glass" role="group" aria-label="Época del colegio">
+<a href="./1936.html?epoca=colegio" data-era="1">1932</a>
+<a href="./1936.html" data-era="0">1936</a>
+<a href="./" data-era="2" aria-current="page">Actualidad</a>
 </div>
-<a id="gardenLink" hidden href="./patio.html?v=epocas1"><svg aria-hidden="true"><use href="#patio"/></svg>Jardín</a>
-<button id="palmLink" hidden title="La historia de la palmera del patio" aria-label="La historia de la palmera del patio"><svg aria-hidden="true"><use href="#palm"/></svg>La palmera</button></div>
-</header>
-<div id="history"><button class="pill" id="compareBtn" aria-label="Comparar con la foto de la maqueta original" title="Comparar con la foto de la maqueta original"><svg><use href="#compare"/></svg><span>Comparar</span></button><button class="pill" id="about" aria-label="Historia y fuentes"><svg><use href="#book"/></svg><span>Historia y fuentes</span></button><button id="expand" class="circle" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#full"/></svg></button></div>
-<div id="load" role="status"><span></span>Preparando la maqueta</div>
-<div id="details" hidden><div id="place" aria-live="polite"></div><a id="palmSource" href="https://www.colegioinmaculada.es/news/1023-palmera-colegial-2024" target="_blank" rel="noopener" hidden>Nota del colegio · 3 de mayo de 2024</a><div id="accessViews" role="group" aria-label="Detalles de la entrada" hidden></div><a id="fromPatio" class="gardenSmall" hidden href="./patio.html?v=conjunto2">Ver el jardín antes de 1932</a><button title="Volver al conjunto" aria-label="Volver al conjunto" id="clear"><svg><use href="#cross"/></svg></button></div>
 <div id="tools">
-<a id="whatsapp" class="circle" href="https://wa.me/?text=Explora%20en%203D%20c%C3%B3mo%20qued%C3%B3%20el%20colegio%20tras%20los%20combates%20de%20agosto%20de%201936.%0A%0Ahttps%3A%2F%2Fsergioberdiales.github.io%2Finmaculada-gijon-1936%2F" target="_blank" rel="noopener noreferrer" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.6 10.6 7.8-4.2M7.6 13.4l7.8 4.2"/></svg></a>
-<button id="labels" aria-label="Ocultar puntos de interés" title="Ocultar puntos de interés" aria-pressed="true" class="circle"><svg><use href="#marks"/></svg></button>
-<div class="zoom">
-<button title="Acercar" aria-label="Acercar" id="near"><svg><use href="#plus"/></svg></button>
-<button title="Alejar" aria-label="Alejar" id="far"><svg><use href="#minus"/></svg></button>
-<button title="Restablecer vista" aria-label="Restablecer vista" id="reset"><svg><use href="#center"/></svg></button>
-</div></div>
-<div id="spinwrap"><button id="district" aria-label="Entorno" aria-pressed="false" class="pill" title="Mostrar el entorno"><svg aria-hidden="true"><use href="#blocks"/></svg><span>Entorno</span></button><button id="spin" aria-pressed="false" class="pill" aria-label="Giro automático"><svg><use href="#orbit"/></svg><span>Giro 360°</span></button></div>
-<div id="lower">
-<div id="hint"><svg><use href="#hand"/></svg><span class="desktop">Arrastra para girar · Rueda para acercar</span><span class="mobile">Gira con un dedo · Amplía con dos</span></div>
-<nav aria-label="Vistas de la maqueta">
-<button data-view="0" aria-pressed="true"><svg><use href="#home"/></svg>Conjunto</button>
-<button data-view="1"><svg><use href="#iglesia"/></svg>Capilla</button>
-<button data-view="2"><svg><use href="#patio"/></svg>Patio</button>
-<button data-view="3"><svg><use href="#muro"/></svg>Frontón</button>
-<button data-view="4"><svg><use href="#plano"/></svg>Planta</button>
+<a id="sun" class="glass" href="./actualidad.html?dia" aria-label="Ver de día" title="Ver de día"><svg><use href="#day"/></svg><span>Ver de día</span></a>
+<button id="snowBtn" class="glass" aria-pressed="true" aria-label="Nieve" title="Nieve"><svg><use href="#flake"/></svg></button>
+<button id="about" class="glass" aria-label="Información" title="Información"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><path d="M11 11h1v5h1.2M12 7.8v.28"/></svg></button>
+<button id="expand" class="glass" title="Pantalla completa" aria-label="Pantalla completa"><svg><use href="#full"/></svg></button>
+</div>
+</header>
+<div id="action">
+<button id="lights" role="switch" aria-label="Luces de Navidad" aria-checked="false">
+<svg aria-hidden="true"><use href="#bulb"/></svg><span>Encender luces</span><i aria-hidden="true"></i>
+</button>
+</div>
+<span id="status" role="status" class="sr"></span>
+<div id="extras">
+<button class="glass" id="spin" aria-label="Giro automático" title="Giro automático" aria-pressed="false"><svg><use href="#repeat"/></svg><span>Giro 360°</span></button>
+<a class="glass" id="whatsapp" target="_blank" rel="noopener noreferrer" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp" href="https://wa.me/?text=Enciende%20las%20luces%20de%20Navidad%20de%20La%20Inmaculada%20de%20Gij%C3%B3n%20%E2%9C%A8%0Ahttps%3A%2F%2Fsergioberdiales.github.io%2Finmaculada-gijon-1936%2F"><svg><use href="#share"/></svg></a>
+</div>
+<div id="zoom" class="glass">
+<button id="near" title="Acercar" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+<button id="far" title="Alejar" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button id="reset" title="Restablecer vista" aria-label="Restablecer vista"><svg viewBox="0 0 24 24"><path d="M4 9a8.6 8.6 0 1 1 .3 7M4 3v6h6"/></svg></button>
+</div>
+<nav id="presets" class="glass" aria-label="Vistas de la maqueta">
+<button data-go="0" aria-pressed="true"><svg><use href="#fa"/></svg>Fachada</button>
+<button data-go="1" aria-pressed="false"><svg><use href="#fir"/></svg>Árbol</button>
+<button data-go="2" aria-pressed="false"><svg><use href="#ch"/></svg>Iglesia</button>
+<button data-go="3" aria-pressed="false"><svg><use href="#court"/></svg>Patio</button>
+<button data-go="4" aria-pressed="false"><svg><use href="#cube"/></svg>Conjunto</button>
 </nav>
-</div>
-<footer id="credit"><b><span class="extended">Un proyecto de </span>Sergio Berdiales Nortes</b><i>·</i>Con <span class="extended">ayuda de </span>IA (ChatGPT 6.3)</footer>
-<div id="epochError" role="alert" hidden></div>
+<footer><b>Sergio Berdiales Nortes</b> <span>·</span> Con IA (ChatGPT 6.3)</footer>
 </main>
-<dialog id="story" aria-labelledby="storytitle">
-<div class="panel">
-<button id="close" class="circle" title="Cerrar" aria-label="Cerrar"><svg><use href="#cross"/></svg></button>
-<div class="eyebrow"><span></span>Gijón <i></i> Asturias</div>
-<h2 id="storytitle">La Inmaculada</h2>
-<p class="intro">El 20 de julio de 1936, la guarnición del Simancas se sumó al golpe de Estado contra la Segunda República. El 21 de agosto, las milicias obreras, con el apoyo de fuerzas leales al Gobierno republicano, recuperaron el cuartel. Los combates y el posterior incendio dejaron en ruinas el colegio de la Inmaculada, que permaneció en ese estado hasta después de finalizar la Guerra Civil. Esta recreación en 3D, elaborada a partir de la maqueta realizada en 1943 por Eusebio García Morales y de fotografías de la época, permite explorar el aspecto que presentaba el colegio antes de su reconstrucción.</p>
-<h3 id="modelTitle">Agosto de 1936 en Blender</h3>
-<p id="modelNote">Recorre la nave de la capilla, la torre del reloj y las galerías del campo. Los materiales, la vegetación y la distribución de los escombros son interpretaciones.</p>
-<p><a id="versionLink" href="./comparar.html">Comparar con la primera maqueta digital</a><br><a id="galleryLink" href="./galeria.html">Ver la galería de 13 imágenes</a></p>
-<h3>El colegio antes de 1932</h3>
-<p>Desde la verja de la entrada, los caminos del jardín llevaban a la puerta del colegio. A la izquierda se alzaba la capilla neogótica. Al otro lado del edificio se extendían los patios de recreo, el frontón y la huerta.</p>
-<p>Las tres maquetas se han trabajado en Blender a partir de las primeras versiones digitales. La vista «1932» reúne detalles de fotografías de distintas fechas y de las postales de la Colección Vinck. Sigue la planta de la maqueta de 1936 para poder comparar ambos conjuntos. Las cubiertas, los colores, la vegetación y las dependencias menos visibles son aproximaciones. El modelo no representa un año concreto.</p>
-<h3>El colegio y el cuartel</h3>
-<p>En 1932, tras la disolución de la Compañía de Jesús en España, el Instituto Jovellanos se trasladó al colegio. Durante varios años compartió el recinto con el cuartel del Simancas.</p>
-<p>Los combates dejaron el colegio en ruinas. En el incendio del 21 de agosto se perdieron la biblioteca del Instituto, los manuscritos de Jovellanos y la colección de dibujos.</p>
-<h3>La maqueta de 1943</h3>
-<p>La torre del reloj, la palmera y los arcos del patio permiten reconocer el colegio incluso sin los tejados.</p>
-<p>Eusebio García Morales, de Maquetas Unión, reprodujo el estado de las ruinas antes de la reconstrucción. Empleó yeso, cemento, ladrillo, teja, piedra, madera y hierro. La ficha de Defensa registra una pieza de 12 × 6,20 metros.</p>
-<p>La reconstrucción del conjunto concluyó en 1948. La fachada de la iglesia que hoy se ve desde la calle es distinta de la antigua fachada neogótica.</p>
-<figure><button id="photoOpen" aria-label="Comparar esta fotografía con el modelo 3D"><img src="./assets/Patac-13244.jpg" alt="Vista de la maqueta histórica desde la esquina de la iglesia." loading="lazy"></button><figcaption>Archivo Padre Patac, n.º 13244. <button id="photoLink">Comparar con el modelo 3D</button></figcaption></figure>
-<h3>El colegio hoy</h3>
-<p>Las cadenas delimitan el aparcamiento. Desde allí, la escalinata y la rampa dan acceso al colegio. En la esquina, los peldaños giran bajo el muro curvo del monumento del Simancas. Al otro lado de la fachada, la torre octogonal se asoma al jardín. En la vista de planta puedes seguir el contorno del antiguo patio de recreo y ver cuánto espacio ocupa hoy el campo de fútbol.</p>
-<h3>La palmera del patio de la Virgen</h3>
-<p class="palmStory">Durante más de un siglo, la palmera del jardín fue testigo de las fotos de clase y las despedidas de promoción. Sobrevivió a la Guerra Civil. El 3 de mayo de 2024, el colegio <a href="https://www.colegioinmaculada.es/news/1023-palmera-colegial-2024" rel="noopener" target="_blank">anunció su tala</a> por el picudo rojo. En aquella misma nota recordaba que el magnolio plantado por las mismas fechas seguía creciendo en la esquina nordeste del jardín.</p>
-<h3>El colegio y sus calles</h3>
-<p>En «Planta» puedes situar Campo Sagrado, Cabrales y la avenida de los Hermanos Felgueroso. Pulsa el botón de los edificios para mostrar u ocultar el entorno. Los nombres actuales sirven de referencia en las tres épocas.</p>
-<p>Las calles siguen el plano municipal y las ortofotos del IGN, adaptados a la base de la maqueta. Para imaginar el barrio de los años treinta, las fotografías de 1936 se han complementado con el vuelo de 1956–1957. Las fachadas, las alturas, los vehículos y los detalles de la calle son interpretaciones. Las dos vistas históricas comparten la misma distribución de viviendas.</p>
-<p>La vista «Actualidad» toma como referencia la ortofoto del PNOA, fotografías del colegio y el catálogo municipal. Una foto de 2012 sirve de referencia para la entrada y el aparcamiento. La planta se ha adaptado a la misma base que las otras dos maquetas. Las alturas, la vegetación, los colores y los detalles de las cubiertas son aproximados.</p>
-<h3>Autoría y realización</h3>
-<p class="byline"><strong>Proyecto digital de Sergio Berdiales Nortes</strong><br>Para la recreación en 3D y el desarrollo de esta web se ha utilizado inteligencia artificial (ChatGPT 6.3).</p>
-<p>Esta recreación digital sigue los planos cedidos por el padre Patac y las fotografías históricas del edificio y de la maqueta. La exposición del Jovellanos de 2005 documenta además otra maqueta, obra de sus alumnos.</p>
-<p>El trazado, la posición de las alas y los grandes huecos se apoyan en esas imágenes. Las alturas, los colores, los daños concretos y los escombros son interpretaciones. Las divisiones interiores se han simplificado. Las medidas son aproximadas.</p>
-<h3>Explora la maqueta</h3>
-<p>Arrastra para girar y usa la rueda o dos dedos para ampliar. Desplaza la vista con dos dedos o con el botón derecho. Pulsa dos veces sobre un punto para acercarte. Con el teclado puedes usar las flechas, +, − e Inicio.</p>
-<a class="download" id="downloadModel" href="./assets/Inmaculada-1936-blender.glb?v=ruinas8" download="Inmaculada-1936.glb"><svg><use href="#down"/></svg><span>Descargar ruinas de 1936 · GLB</span></a>
-<h3>Fuentes y fotografías</h3>
-<div id="links">
-<a href="https://www.colegioinmaculada.es/news/1023-palmera-colegial-2024" target="_blank" rel="noopener">La palmera colegial<small>Colegio de la Inmaculada · 3 de mayo de 2024.</small></a>
-<a href="https://drupal.gijon.es/sites/default/files/2022-01/Seleccion%20im%C3%A1genes%20itinerario%20SOCxx%20El%20Gij%C3%B3n%20de%20la%20Guerra%20Civil%20v202111.pdf#page=10" target="_blank" rel="noopener">El barrio en agosto de 1936<small>Constantino Suárez · Muséu del Pueblu d’Asturies. Itinerario fotográfico del Ayuntamiento de Gijón.</small></a>
-<a href="https://fototeca.cnig.es/fototeca/" target="_blank" rel="noopener">Vuelos históricos de Gijón<small>Fototeca Digital del CNIG · Vuelo americano, serie B (1956–1957). Referencia posterior a la guerra.</small></a>
-<a href="https://www.colegioinmaculada.es/colegio/instalacion" target="_blank" rel="noopener">El jardín y el campo de fútbol<small>Colegio de la Inmaculada · Fotografías de las instalaciones.</small></a>
-<a href="https://documentos.gijon.es/doc/Urbanismo/Catalogo/Fichas/ED-142-I.pdf" target="_blank" rel="noopener">La fachada y la planta de la entrada<small>Ayuntamiento de Gijón · Catálogo urbanístico, ficha ED-142-I.</small></a>
-<a href="https://commons.wikimedia.org/wiki/File:Alvarez_Laviada.jpg" target="_blank" rel="noopener">El relieve del Simancas<small>Wikimedia Commons · Vista frontal de la cruz y los dos ángeles de Manuel Álvarez Laviada.</small></a>
-<a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/estado_actual/5.jpg" target="_blank" rel="noopener">Vista desde la calle<small>Exposición del Real Instituto Jovellanos · Fachada después de la reconstrucción.</small></a>
-<a href="https://pnoa.ign.es/pnoa-imagen" target="_blank" rel="noopener">El recinto desde el aire<small>Ortofoto del PNOA Máxima Actualidad · © Instituto Geográfico Nacional (IGN), CNIG. Referencia para la planta.</small></a>
-<a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/pasado_siglo/1.jpg" target="_blank" rel="noopener">La fachada y la capilla antes de la guerra<small>Colegio de la Inmaculada · Exposición del Real Instituto Jovellanos.</small></a>
-<a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/jardines/1.jpg" target="_blank" rel="noopener">Los jardines de la entrada<small>Colegio de la Inmaculada · Exposición del Real Instituto Jovellanos.</small></a>
-<a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/pasado_siglo/2.jpg" target="_blank" rel="noopener">La huerta y el patio de recreo<small>Colegio de la Inmaculada · Exposición del Real Instituto Jovellanos.</small></a>
-<a href="https://vinck.es/imagenes-postales-de-gijon/#gallery-121" target="_blank" rel="noopener noreferrer">Postales del jardín interior<small>Colección Vinck · Imágenes postales de Gijón, apartado «Colegio Padres Jesuitas».</small></a>
-<a href="https://asturias1936.es/spip.php?article106=&amp;lang=es" rel="noopener" target="_blank">La sublevación militar y la recuperación del cuartel<small>Asturias 1936. Fotografías de Constantino Suárez, Muséu del Pueblu d’Asturies.</small></a>
-<a href="https://bibliotecaccoocyl.fundacionjesuspereda.es/cgi-bin/koha/opac-retrieve-file.pl?id=baa5bef0c89c075d793465d94e4a69f3#page=5" rel="noopener" target="_blank">Fotografía de la maqueta original<small>Archivo Padre Patac, n.º 13244. M. Andrés Eguiburu, fig. 3, pág. 450.</small></a>
-<a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/ruinas/3.jpg" rel="noopener" target="_blank">Vista de las ruinas desde el patio exterior<small>Exposición del Real Instituto Jovellanos, Gijón.</small></a>
-<a href="https://www.iesjovellanos.com/expo/Instituto_Jesuitas/index.htm" rel="noopener" target="_blank">Planos, fotografías y maqueta escolar<small>El Real Instituto Jovellanos durante los años 1932 y 1936.</small></a>
-<a href="https://publicaciones.defensa.gob.es/media/downloadable/files/links/b/o/bod_20201013_206-al.pdf#page=8" target="_blank" rel="noopener">Ficha de la maqueta de 1943<small>Ministerio de Defensa. BOD n.º 206, inventario MTC-55.</small></a>
-<a href="https://digibuo.uniovi.es/dspace/bitstream/handle/10651/29164/TD_MiriamAndres.pdf?isAllowed=y&amp;sequence=1#page=194" target="_blank" rel="noopener">Historia de la reconstrucción<small>Míriam Andrés Eguiburu, Universidad de Oviedo, págs. 191–194.</small></a>
-</div>
-</div></dialog>
-<dialog id="comparison" aria-labelledby="comparisonTitle">
-<div class="compareHead"><h2 id="comparisonTitle">La maqueta original</h2><button class="circle" id="compareClose" aria-label="Cerrar comparación"><svg><use href="#cross"/></svg></button></div>
-<p class="compareHelp">Desliza la línea para comparar la fotografía con la recreación.</p>
-<div id="pair">
- <canvas id="twin"></canvas><canvas id="epochTwin"></canvas>
- <img src="./assets/Patac-13244.jpg" alt="Maqueta de 1943. Fotografía del Archivo Padre Patac.">
- <span id="old">Fotografía</span><span id="new">Modelo 3D</span>
- <div id="divide"><i></i></div>
- <input id="split" type="range" min="0" max="100" value="48" aria-label="Porcentaje visible de fotografía histórica">
-</div>
-<div class="compareFoot"><p>Archivo Padre Patac, n.º 13244<br><small>Encuadre aproximado · M. Andrés Eguiburu, fig. 3</small></p><button id="changePair" hidden>Ver 1936</button><button id="matchView" class="pill"><svg><use href="#home"/></svg>Explorar en 3D</button></div>
+<dialog id="info" aria-labelledby="tit">
+<button id="close" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></svg></button>
+<small>La Inmaculada · Gijón</small>
+<h2 id="tit">Navidad en el colegio</h2>
+<p>Enciende las luces y sigue el recorrido desde los faroles de la explanada hasta la estrella del abeto. Asómate al patio para ver la bóveda de luces sobre el jardín.</p>
+<p>Arrastra para girar. Con dos dedos puedes acercarte y desplazarte. Con el ratón, usa la rueda para ampliar y mantén Mayús al arrastrar para desplazarte.</p>
+<p>La decoración y el paisaje nocturno son una fantasía navideña sobre la maqueta del colegio actual. La vista de día incluye la historia, las fuentes y el comparador de épocas.</p>
+<div class="links"><a href="./navidad/postal.jpg" download="Navidad en La Inmaculada.jpg">Descargar la postal de Navidad</a><a href="./actualidad.html?dia">Visor de día e historia</a><a href="./galeria.html?epoca=actualidad">Galería de vistas 3D</a><a href="./comparar.html?epoca=actualidad">Comparar las maquetas</a></div>
 </dialog>
-<script type="module" src="./visor.js?v=epocas1"></script>
+<script type="module" src="navidad/visita.js?v=1"></script>
 </body></html>

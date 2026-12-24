@@ -2,6 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+ const q=new URLSearchParams(location.search);
+ if(!location.hash&&!q.has('dia')&&(!q.has('epoca')||q.get('epoca')==='actualidad'))location.replace('./'+location.search);
+</script>
+<link rel="icon" href="navidad/estrella.svg" type="image/svg+xml">
 <meta name="author" content="Sergio Berdiales Nortes">
 <meta name="theme-color" content="#e9e8e3">
 <title>La Inmaculada de Gijón hoy · Maqueta 3D</title>
@@ -11,7 +16,7 @@
 <meta property="og:title" content="La Inmaculada de Gijón hoy · Maqueta 3D">
 <meta property="og:description" content="Explora en 3D el colegio de la Inmaculada de Gijón tal como es hoy y compáralo con las dos maquetas históricas.">
 <meta property="og:url" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/actualidad.html">
-<link rel="canonical" data-root="https://sergioberdiales.github.io/inmaculada-gijon-1936/" href="https://sergioberdiales.github.io/inmaculada-gijon-1936/actualidad.html">
+<link rel="canonical" data-root="https://sergioberdiales.github.io/inmaculada-gijon-1936/1936.html" href="https://sergioberdiales.github.io/inmaculada-gijon-1936/actualidad.html">
 <meta property="og:image" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/assets/actual.jpg?v=patio24">
 <meta property="og:image:secure_url" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/assets/actual.jpg?v=patio24">
 <meta property="og:image:type" content="image/jpeg">
@@ -24,7 +29,7 @@
 <meta name="twitter:image" content="https://sergioberdiales.github.io/inmaculada-gijon-1936/assets/actual.jpg?v=patio24">
 <meta name="twitter:image:alt" content="La Inmaculada de Gijón en la actualidad, con el jardín interior, la iglesia y las instalaciones deportivas.">
 <link rel="preload" href="./assets/serif.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./estilo.css?v=epocas1">
+<link rel="stylesheet" href="./estilo.css?v=navidad1">
 <style>
 #today,#school{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;opacity:0}
 #today,#school,#vista{transition:opacity .62s ease}
@@ -225,14 +230,14 @@ header.compact #epochRow{margin-top:0}
 <div id="load" role="status"><span></span>Preparando la maqueta</div>
 <div id="details" hidden><div id="place" aria-live="polite"></div><a id="palmSource" href="https://www.colegioinmaculada.es/news/1023-palmera-colegial-2024" target="_blank" rel="noopener" hidden>Nota del colegio · 3 de mayo de 2024</a><div id="accessViews" role="group" aria-label="Detalles de la entrada" hidden></div><a id="fromPatio" class="gardenSmall" hidden href="./patio.html?v=conjunto2">Ver el jardín antes de 1932</a><button title="Volver al conjunto" aria-label="Volver al conjunto" id="clear"><svg><use href="#cross"/></svg></button></div>
 <div id="tools">
-<a id="whatsapp" class="circle" href="https://wa.me/?text=Explora%20en%203D%20c%C3%B3mo%20qued%C3%B3%20el%20colegio%20tras%20los%20combates%20de%20agosto%20de%201936.%0A%0Ahttps%3A%2F%2Fsergioberdiales.github.io%2Finmaculada-gijon-1936%2F" target="_blank" rel="noopener noreferrer" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.6 10.6 7.8-4.2M7.6 13.4l7.8 4.2"/></svg></a>
+<a id="whatsapp" class="circle" href="https://wa.me/?text=Explora%20en%203D%20c%C3%B3mo%20qued%C3%B3%20el%20colegio%20tras%20los%20combates%20de%20agosto%20de%201936.%0A%0Ahttps%3A%2F%2Fsergioberdiales.github.io%2Finmaculada-gijon-1936%2F1936.html" target="_blank" rel="noopener noreferrer" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m7.6 10.6 7.8-4.2M7.6 13.4l7.8 4.2"/></svg></a>
 <button id="labels" aria-label="Ocultar puntos de interés" title="Ocultar puntos de interés" aria-pressed="true" class="circle"><svg><use href="#marks"/></svg></button>
 <div class="zoom">
 <button title="Acercar" aria-label="Acercar" id="near"><svg><use href="#plus"/></svg></button>
 <button title="Alejar" aria-label="Alejar" id="far"><svg><use href="#minus"/></svg></button>
 <button title="Restablecer vista" aria-label="Restablecer vista" id="reset"><svg><use href="#center"/></svg></button>
 </div></div>
-<div id="spinwrap"><button id="district" aria-label="Entorno" aria-pressed="false" class="pill" title="Mostrar el entorno"><svg aria-hidden="true"><use href="#blocks"/></svg><span>Entorno</span></button><button id="spin" aria-pressed="false" class="pill" aria-label="Giro automático"><svg><use href="#orbit"/></svg><span>Giro 360°</span></button></div>
+<div id="spinwrap"><a class="pill" id="navidad" href="./" aria-label="Navidad en La Inmaculada" title="Navidad en La Inmaculada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1q1 10 10 11-9 1-10 11Q11 13 2 12 11 11 12 1" fill="currentColor"/><path d="m5 5 2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>Navidad</span></a><button id="district" aria-label="Entorno" aria-pressed="false" class="pill" title="Mostrar el entorno"><svg aria-hidden="true"><use href="#blocks"/></svg><span>Entorno</span></button><button id="spin" aria-pressed="false" class="pill" aria-label="Giro automático"><svg><use href="#orbit"/></svg><span>Giro 360°</span></button></div>
 <div id="lower">
 <div id="hint"><svg><use href="#hand"/></svg><span class="desktop">Arrastra para girar · Rueda para acercar</span><span class="mobile">Gira con un dedo · Amplía con dos</span></div>
 <nav aria-label="Vistas de la maqueta">
@@ -315,5 +320,5 @@ header.compact #epochRow{margin-top:0}
 </div>
 <div class="compareFoot"><p>Archivo Padre Patac, n.º 13244<br><small>Encuadre aproximado · M. Andrés Eguiburu, fig. 3</small></p><button id="changePair" hidden>Ver 1936</button><button id="matchView" class="pill"><svg><use href="#home"/></svg>Explorar en 3D</button></div>
 </dialog>
-<script type="module" src="./visor.js?v=epocas1"></script>
+<script type="module" src="./visor.js?v=navidad1"></script>
 </body></html>

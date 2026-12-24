@@ -148,3 +148,9 @@ figure{margin:18px 0 24px}figure button img{max-width:100%;border-radius:8px}fig
  #viewer.restored #details:has(#fromPatio:not([hidden])) #place p{font-size:.82rem;line-height:1.28}
  #viewer.restored #fromPatio{margin-top:7px;min-height:37px;font-size:.81rem;padding:8px 12px}
 }
+
+#navidad{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:#ffdfa0;background:#112240;font-weight:700}
+#navidad:hover{background:#243a5d}
+@media(max-width:950px),(max-aspect-ratio:4/5),(max-height:570px){#navidad span{display:none}#navidad{width:46px;padding:0}}
+@media(max-width:795px),(max-aspect-ratio:4/5){#navidad{width:42px}}
+@media(max-height:570px) and (orientation:landscape){#navidad{width:37px}}

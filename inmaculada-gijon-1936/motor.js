@@ -1,5 +1,5 @@
 // Lector del GLB estático de esta maqueta. La iluminación se calcula al crear la malla.
-async function mesh(url){
+export async function mesh(url){
  const res=await fetch(url);
  if(!res.ok)throw Error(res.status);
  const buffer=new URL(url,location.href).pathname.endsWith('.bin')

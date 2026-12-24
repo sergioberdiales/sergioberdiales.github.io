@@ -6,7 +6,7 @@ const modal=$('#comparison'),notes=$('#notes'),slider=$('#split'),pair=$('#pair'
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),rad=Math.PI/180;
 if(new URL(location.href).searchParams.get('desde')==='colegio'){
  const back=$('.bar a');
- back.href='./?epoca=colegio';
+ back.href='./1936.html?epoca=colegio';
  back.setAttribute('aria-label','Volver al conjunto del colegio antes de 1932');
  back.querySelector('span').textContent='Colegio'
 }

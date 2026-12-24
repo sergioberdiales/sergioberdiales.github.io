@@ -278,7 +278,7 @@ const school=$('#school'),period=$('#period'),errorBox=$('#epochError');
 const originalMessage=$('#whatsapp').href,originalLabel=canvas.getAttribute('aria-label');
 const metaURL=$('link[rel="canonical"]');
 const canonical=metaURL.dataset.root||metaURL.href;
-const todayURL=new URL('actualidad.html',canonical.replace(/agosto-de-1936\/$/,'')).href;
+const todayURL=new URL('actualidad.html?dia',canonical).href;
 const gardenURL=$('#gardenLink').href;
 const periodTexts=[
  '',
@@ -370,6 +370,8 @@ function updateEpoch(){
  if(link.origin===share.origin){
   link.pathname=share.pathname;
   link.searchParams.delete('epoca');
+  if(now)link.searchParams.set('dia','1');
+  else link.searchParams.delete('dia');
   if(before)link.searchParams.set('epoca',era.key);
  }else if(active)link.searchParams.set('epoca',era.key);
  else link.searchParams.set('epoca','');
