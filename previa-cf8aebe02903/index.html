@@ -1,0 +1,177 @@
+---
+layout: null
+sitemap: false
+---
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minuto 80 · ¿Cuándo dejamos de creer que podíamos ganar?</title>
+<meta name="description" content="46 temporadas de fútbol español desde la grada. Compara los finales ante Madrid y Barça, revive los goles de tu equipo y descubre el Índice de Emoción.">
+<meta name="theme-color" content="#11181c"><meta property="og:type" content="website">
+<meta property="og:title" content="¿Cuándo dejamos de creer que podíamos ganar? | Minuto 80">
+<meta property="og:description" content="El Molinón, 46 temporadas y una pregunta. Si tu equipo empata en el minuto 80 ante el Madrid o el Barça, ¿qué ocurre después?">
+<link rel="icon" href="assets/reloj.svg">
+<link rel="stylesheet" href="assets/estilo.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0"><defs>
+<symbol id="share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+</defs></svg>
+<a class="skip" href="#datos">Saltar a los datos</a>
+<header><div class="wrap top">
+<a class="brand" href="#inicio" aria-label="Minuto 80, inicio"><img src="assets/reloj.svg" width="32" height="32" alt="">MINUTO<span>80</span></a>
+<nav id="menu"><a href="#datos">Los datos</a><a href="#molinon">El Molinón</a><a href="#archivo">Tu equipo</a><a href="#metodo">Método</a><a href="#articulo">El artículo</a></nav>
+<button class="share" id="shareBtn"><svg><use href="#share"/></svg>Compartir</button>
+<button id="menuBtn" aria-controls="menu" aria-expanded="false" aria-label="Menú"><svg><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div></header>
+<main id="inicio">
+<section class="hero"><div class="wrap">
+<div class="eyebrow"><i></i> Fútbol español <em>/</em> 1980 – 2026</div>
+<h1>¿Cuándo dejamos<br>de creer que<br><span>podíamos ganar?</span></h1>
+<p>46 temporadas, 17.216 partidos y 44.853 goles para saber qué le queda al aficionado cuando el Madrid o el Barça visitan su campo.</p>
+<div class="actions"><a class="btn" href="#datos">Explorar los datos <svg><use href="#down"/></svg></a><a class="read" href="#articulo">Leer el artículo <svg><use href="#arrow"/></svg></a></div>
+</div></section>
+<noscript>Activa JavaScript para explorar los resultados. El artículo se puede leer más abajo.</noscript>
+<section class="wrap section" id="datos">
+<div class="eyebrow red"><i></i> 01 <em>/</em> La recta final</div>
+<div class="heading"><h2>Empate en el <span id="minute">80</span>′. ¿Y ahora qué?</h2>
+<div class="seg" id="cuts" role="group" aria-label="Minuto del empate"><button aria-pressed="false">60′</button><button aria-pressed="false">75′</button><button aria-pressed="true">80′</button><button aria-pressed="false">85′</button></div></div>
+<p class="intro" id="prompt"></p>
+<div class="compare">
+<div class="callout" aria-live="polite" id="callout"></div>
+<div class="graph"><div class="key"><span>Real Madrid o Barcelona</span><span>Otros visitantes</span></div>
+<div id="chart"></div></div>
+</div>
+<details><summary>Ver recuentos y temporadas</summary><div id="counts"></div></details>
+<p class="fine">En ambos grupos el local es un club distinto del Madrid y el Barça. Se incluye el gol anotado en el minuto elegido. Cada corte reúne una muestra distinta de partidos de Liga. El último periodo abarca seis temporadas.</p>
+</section>
+<section class="night" id="molinon"><div class="wrap section">
+<div class="eyebrow"><i></i> 02 <em>/</em> Gijón · Enero de 1994</div>
+<h2>Dos días en El Molinón</h2>
+<p class="intro">El mismo campo, los mismos equipos y solo dos días de diferencia. Mueve el reloj y compara los marcadores del Sporting y el Barça.</p>
+<div class="board">
+<div class="double" id="doble"></div>
+<div class="clock"><button id="play" aria-label="Reproducir ambos partidos">▶︎</button><output for="reloj" id="tiempo"></output><input type="range" min="0" max="90" value="28" id="reloj" aria-label="Minuto de ambos partidos"></div>
+<p id="relato" aria-live="polite"></p>
+</div>
+<p class="fine">Ida de octavos de Copa y partido de Liga. La Copa solo aparece en esta comparación. <a href="https://www.bdfutbol.com/es/p/p.php?id=19163">Ficha de Liga</a> · <a href="https://www.bdfutbol.com/es/p/p.php?id=512859">Ficha de Copa</a></p>
+</div></section>
+<section class="wrap section" id="archivo">
+<div class="eyebrow red"><i></i> 03 <em>/</em> El archivo de Primera</div>
+<h2>¿Qué pasaba en tu campo?</h2>
+<p class="intro">Elige al local, busca al rival y recorre el marcador de cualquier partido de Liga desde 1980-81 hasta 2025-26.</p>
+<div class="filters"><label>Local<select id="home"></select></label><label>Visitante<select id="away"></select></label><label>Temporadas<select id="era"></select></label></div>
+<div id="summary" class="summary" aria-live="polite"></div>
+<div class="explorer">
+<div class="matchlist"><div class="line"><strong id="ntotal"></strong><label class="sr" for="order">Orden de los partidos</label><select id="order"><option value="recent">Más recientes</option><option value="old">Más antiguos</option><option value="close">Mayor índice</option><option value="open">Menor índice</option></select></div>
+<div id="games" role="group" aria-label="Partidos"></div>
+<div class="line pager"><button id="prev" aria-label="Página anterior">←</button><span id="pg"></span><button id="next" aria-label="Página siguiente">→</button></div></div>
+<div class="match" id="match"></div></div>
+<p class="fine">El índice mide lo cerca que estuvo el marcador, de 0 a 100. Un 0-0 puntúa 100 aunque nadie haya tirado a puerta. <a href="#metodo">Cómo se calcula</a></p>
+</section>
+<section class="paper" id="metodo"><div class="wrap section">
+<div class="eyebrow red"><i></i> 04 <em>/</em> El método</div>
+<h2>¿Se puede medir la emoción?</h2>
+<p class="intro">Podemos medir cuánto duró un marcador ajustado y qué pasó al final. Lo que sentiste en la grada solo lo sabes tú.</p>
+<details open><summary>El Índice de Emoción, minuto a minuto</summary>
+<p>Se divide el partido en tramos entre goles. En cada tramo, el empate pesa 1, la diferencia de un gol pesa 0,75, la de dos pesa 0,10 y la de tres o más pesa 0. Un gol puede volver a abrir el partido. El peso de cada instante aumenta con el cuadrado del tiempo transcurrido.</p>
+<p>Para un tramo desde el minuto <b>a</b> hasta el <b>b</b> se suman <strong>100 × peso del marcador × [(b/90)³ − (a/90)³]</strong>. Con empate hasta el 80 y un gol de ventaja desde entonces, el índice da 92,6. Si el mismo gol llega en el 10, da 75,0. Los pesos son una propuesta de diseño.</p>
+<p>Los goles del añadido cuentan para el resultado. Se sitúan en el 45 o el 90 y no generan minutos extra en el índice. El marcador del minuto elegido incluye los goles de ese minuto. Si hay varios, se respeta su orden en la secuencia.</p></details>
+<details><summary>Qué partidos se comparan</summary><p>Se estudiaron 46 temporadas completas de Primera masculina, incluidas las dos fases de 1986-87. Se excluyeron las promociones y la temporada en curso en diciembre de 2026. La década se asigna por año de inicio. Cada partido cuenta una vez en cada corte aplicable.</p><p>En el primer gráfico hay 1.644 visitas del Real Madrid o del Barcelona a otros clubes antes de filtrar por empate. Se comparan con los partidos en que ninguno de los dos jugaba. El archivo sí incluye los clásicos y los encuentros en sus estadios. No todos los anfitriones tienen la misma fuerza.</p><p>Las frecuencias describen lo que ocurrió. No se ha aislado el efecto de los cambios, la condición física, el añadido, las expulsiones o las diferencias presupuestarias. La Liga tampoco predice una eliminatoria de Copa.</p></details>
+<details><summary>Fuentes, revisiones y créditos</summary>
+<p>Resultados y descansos de <a href="https://github.com/jalapic/engsoccerdata">engsoccerdata</a> y <a href="https://www.football-data.co.uk/spainm.php">Football-Data</a>. Calendarios y fichas de <a href="https://www.bdfutbol.com/">BDFutbol</a>. Minutos de BDFutbol, <a href="https://github.com/schochastics/football-data">David Schoch</a> y <a href="https://github.com/scottduffy15/football-goals-dataset">Scott Duffy / Understat</a>. Contrastes y sustituciones con <a href="https://github.com/dcaribou/transfermarkt-datasets">Transfermarkt vía dcaribou</a> y las fichas anteriores.</p>
+<p>Se reconstruyeron los 17.216 marcadores al descanso y al final. La ficha externa puede diferir en algún minuto. En dos encuentros de la década de 2000, tomar los tiempos alternativos llevaría el 18,9 % al 19,6 % en el corte del 80. Se usa el marcador en el campo, incluido el 2-1 del Valladolid–Betis de 1999, resuelto administrativamente por 0-3.</p>
+<p>Base v0.2 · Diciembre de 2026. Proyecto de Sergio Berdiales Nortes. La portada es una recreación generada con IA. Tipografías Anton y DM Sans bajo licencia OFL.</p></details>
+<a class="btn" href="#articulo">Leer la historia completa <svg><use href="#arrow"/></svg></a>
+</div></section>
+</main>
+<article id="articulo"><div class="wrap"><a class="back" href="#inicio">← Volver a la portada</a>
+<div class="eyebrow red"><i></i> Desde la grada <em>/</em> Opinión y datos</div>
+<h1 id="el-empate-que-ya-no-sabe-igual">El empate que ya no sabe igual</h1>
+<p>Sergio Berdiales Nortes · Gijón · Diciembre de 2026</p>
+<p>Quedan diez minutos. El Sporting empata con el Barcelona en El Molinón. Hay un córner a favor y suben los centrales.</p>
+<p>¿Tú en qué piensas? ¿En que, como caiga un buen balón al primer palo, igual ganamos? ¿O en que, como nos cojan a la contra, acabamos perdiendo?</p>
+<p>Llevo años dándole vueltas a esa pregunta. Tengo el recuerdo de que en los ochenta el Madrid y el Barça venían a Gijón sabiendo que podían perder. Y tengo la impresión de que, con el tiempo, he ido dejando de creer en esa posibilidad. Quería averiguar cuánto había de nostalgia en todo esto.</p>
+<p>El <a href="https://www.realsporting.com/noticias/el-fc-barcelona-rival-en-los-octavos-de-final-de-la-copa">Sporting–Barcelona de Copa del 7 de enero</a> me ha dado la excusa para ponerme a hacer cuentas.</p>
+<h2 id="dos-días-de-enero">Dos días de enero</h2>
+<p>El 2 de enero de 1994, el Sporting ganó 2-0 al Barça de Cruyff. Marcaron Abelardo y Míner. Dos días después volvieron a jugar en El Molinón, esta vez en la Copa. En el minuto 28, Amor, Sergi y Julio Salinas ya habían dejado el partido en 0-3.</p>
+<p><a href="#molinon">Si mueves el reloj de los dos partidos a la vez</a>, en ese mismo minuto del domingo todavía vas 0-0. El martes ya estás mirando cuánto falta para irte a casa.</p>
+<p>Nueve temporadas antes, el 2 de diciembre de 1984, el Barça iba ganando 0-2 en Gijón. Ferrero marcó en el 40 y Quini empató en el 41. Me interesa especialmente <a href="#partido-15520">ese partido</a>, porque en un minuto recuperaste todas las razones para quedarte.</p>
+<h2 id="lo-primero-que-me-llevé-fue-una-sorpresa">Lo primero que me llevé fue una sorpresa</h2>
+<p>He reconstruido el marcador de los 17.216 partidos de Primera entre las temporadas 1980-81 y 2025-26. En total, 44.853 goles. También cuentan, por supuesto, los 1.455 partidos que terminaron sin goles.</p>
+<p>Para cada partido calculé un Índice de Emoción de 0 a 100. Un empate suma más que una ventaja de un gol. Con dos de diferencia suma muy poco. Con tres o más deja de sumar hasta que el marcador vuelve a estrecharse. Y cada minuto pesa más que el anterior.</p>
+<p>El índice tiene una limitación bastante evidente. Un 0-0 sin una sola ocasión se lleva un 100. Lo que estoy midiendo es cuánto tiempo se mantuvo abierto el marcador. Para medir lo bien que te lo pasaste tendría que preguntártelo.</p>
+<p>En el conjunto de la Liga, el índice medio fue de <strong>66,8 en los años ochenta y de 69,0 en las seis últimas temporadas</strong>. Con esta medida, mi primera impresión de que el fútbol en general había perdido emoción no se sostiene.</p>
+<p>Así que volví al córner.</p>
+<h2 id="qué-pasa-cuando-llegas-empatado-al-80">¿Qué pasa cuando llegas empatado al 80?</h2>
+<p>Busqué las visitas del Real Madrid y el Barcelona a los demás equipos de Primera. Quité los clásicos. De esas 1.644 visitas me quedé con las que estaban empatadas al terminar el minuto 80. Después conté quién acabó ganando.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Temporadas</th>
+<th style="text-align: right;">Ganó el local</th>
+<th style="text-align: right;">Empate final</th>
+<th style="text-align: right;">Ganó el visitante</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1980-81 a 1989-90</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">95</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr class="even">
+<td>1990-91 a 1999-00</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr class="odd">
+<td>2000-01 a 2009-10</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr class="even">
+<td>2010-11 a 2019-20</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">26</td>
+</tr>
+<tr class="odd">
+<td>2020-21 a 2025-26</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">28</td>
+</tr>
+</tbody>
+</table>
+<p>En los ochenta, si alguno de los dos acababa ganando, la cosa estaba bastante repartida. Once veces ganó el local y trece el visitante.</p>
+<p>En las seis últimas temporadas, el reparto ha sido de <strong>tres a veintiocho</strong>.</p>
+<blockquote>
+<p>Antes, de cada diez veces que llegabas empatado al minuto 80 contra uno de los dos grandes, puntuabas casi nueve. Ahora, entre cinco y seis.</p>
+</blockquote>
+<p>También comprobé si esto les pasaba a todos los visitantes. Cuando ninguno de los dos grandes estaba en el campo, el visitante pasó de ganar el 7,4 % de esos encuentros al 13,9 %. En las visitas del Madrid y el Barça, del 10,9 % al 43,8 %.</p>
+<p><a href="#datos">Prueba a adelantar o retrasar el corte</a>. Verás que el tamaño de la muestra cambia. Un equipo puede empatar en el 78, ir perdiendo en el 82 y volver a empatar en el 85.</p>
+<h2 id="y-si-la-explicación-está-en-el-banquillo">¿Y si la explicación está en el banquillo?</h2>
+<p>Una de mis sospechas era que los grandes llegaban más frescos al final. También pensaba que antes los entrenadores hacían los cambios antes. Esto último tiene matices.</p>
+<p>En las visitas que llegaron empatadas al 80, el primer cambio del Madrid o el Barça llegó en el minuto 62 de mediana en los ochenta y en el 60 en las seis últimas temporadas. El último sí se ha retrasado, del 73 al 83. Y en los 64 partidos recientes, el equipo local hizo de media 4,36 cambios y el visitante, 4,03.</p>
+<p>Me gustaría saber qué diferencia había entre el jugador que entraba y el que salía en cada equipo. Eso no se ve en la lista de sustituciones. Tampoco sabemos cuánto influyen el tiempo añadido, las expulsiones o la composición de la Liga. Y 64 partidos siguen siendo una muestra limitada.</p>
+<h2 id="lo-que-me-queda-por-saber">Lo que me queda por saber</h2>
+<p>A mí me sigue gustando que el Sporting gane 3-0, aunque el índice le dé una nota bajísima. Pero si voy al campo y al final perdemos, me importa haber tenido un rato para pensar que podíamos ganar.</p>
+<p>El 7 de enero se juega una eliminatoria de Copa. Estos números son de Liga y no sirven para pronosticarla. Si llegamos empatados al 80 y hay un córner a favor, ya sé lo que me gustaría estar pensando.</p>
+<p><strong>Que suban los centrales.</strong></p>
+<hr />
+<p><a href="#archivo">Explora los partidos de tu equipo</a> · <a href="#metodo">Consulta el método y las fuentes</a></p>
+<p>Las cifras son cálculos propios a partir de BDFutbol, engsoccerdata, Football-Data, David Schoch, datos de Understat y Transfermarkt. Fichas de <a href="https://www.bdfutbol.com/es/p/p.php?id=19163">Liga de 1994</a>, <a href="https://www.bdfutbol.com/es/p/p.php?id=512859">Copa de 1994</a> y <a href="https://www.bdfutbol.com/es/p/p.php?id=15520">Liga de 1984</a>.</p>
+
+<a class="btn" href="#archivo">Buscar un partido <svg><use href="#arrow"/></svg></a>
+</div></article>
+<footer><div class="wrap"><a class="brand" href="#inicio">MINUTO<span>80</span></a><span>Un proyecto de Sergio Berdiales Nortes · Gijón</span><a href="#metodo">Fuentes y método ↑</a></div></footer>
+<dialog id="dialog"><form method="dialog"><button class="x" aria-label="Cerrar">×</button></form><h3>Compartir</h3><p id="desc"></p><input type="text" id="link" aria-label="Enlace o texto para compartir" readonly><button id="copy" class="btn">Copiar enlace</button><span id="status" role="status"></span></dialog>
+<script src="assets/liga.js"></script>
+<script src="assets/app.js"></script>
+</body></html>
