@@ -261,6 +261,10 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);margin:0;fl
  h3{font-size:17px}.modal{padding:12px 12px 0}.choices{gap:12px}.club{font-size:15px}th,td{font-size:12px;padding:7px 2px}td small{display:block}.dialogfoot{padding:10px 0}
 }
 @media(max-width:410px){.heading{gap:8px}.heading h2{font-size:16px}#view svg{display:none}.filters{padding:10px;column-gap:6px}.filters select{font-size:12px}#view button{padding:0 6px}.when{font-size:13px}.choices{font-size:13px}}
+nav.pages{display:flex;gap:26px;border-bottom:1px solid #d8e1e8;margin:0 auto 15px;font:700 15px DM,system-ui,sans-serif}
+nav.pages a{padding:10px 0 11px;text-decoration:none;color:#006aab;border-bottom:3px solid transparent}
+nav.pages a[aria-current]{color:#102940;border-color:#102940}nav.pages a:hover{border-color:#006aab}
+@media(max-width:550px){nav.pages{font-size:14px;gap:18px}}
 </style></head>
 <body id="top">
 <header><div class="top">
@@ -269,7 +273,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);margin:0;fl
 <button id="reset" class="link" aria-label="Restablecer filtros" title="Restablecer filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg><span>Restablecer</span></button>
 <button id="share" class="link" aria-label="Copiar enlace con filtros" title="Copiar enlace con filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 10a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/></svg><span>Copiar enlace</span></button>
 </div></div></header>
-<main>
+<main><nav class="pages" aria-label="Análisis"><a href="./" id="finalLink" aria-current="page">Resultados finales</a><a href="minuto.html" id="timeLink">Minuto a minuto</a></nav>
 <div class="intro"><div class="eyebrow">Primera División <span> / </span> <span id="span"></span></div>
 <h1 id="title">Real Madrid y Barça a domicilio</h1>
 <p>Victorias, empates y derrotas del visitante en Liga, sin los clásicos.</p></div>
@@ -302,7 +306,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue);margin:0;fl
 <p>Se incluyen las 46 temporadas completas de Primera División masculina de 1980/81 a 2025/26. Son 1.644 visitas a 51 clubes, con las dos fases de 1986/87. Se excluyen los enfrentamientos entre Real Madrid y Barcelona, las promociones y la Copa.</p>
 <p>Las victorias y derrotas se leen desde el punto de vista del visitante. El rojo indica que ganó el local. Las áreas gris y roja suman el porcentaje de partidos en los que el local puntuó.</p>
 <p>Los bloques empiezan en la primera temporada elegida y no se solapan. El último incluye solo las temporadas disponibles. En el eje horizontal, 1980–85 abarca de 1980/81 a 1984/85. Cada porcentaje se calcula sobre los partidos jugados en el bloque. El redondeo puede hacer que la suma difiera de 100 %. Los huecos indican periodos sin partidos.</p>
-<p>Los resultados finales miden con qué frecuencia ganó cada equipo. Para saber cuánto duró la incertidumbre habría que estudiar también cómo evolucionó el marcador.</p>
+<p>Los resultados finales miden con qué frecuencia ganó cada equipo. En <a href="minuto.html">Minuto a minuto</a> puedes comparar cómo evolucionó el marcador frente a otros visitantes.</p>
 <p>Fuentes de los marcadores y calendarios · <a href="https://github.com/jalapic/engsoccerdata/blob/master/data-raw/spain.csv">engsoccerdata</a>, <a href="https://www.football-data.co.uk/spainm.php">Football-Data</a> y <a href="https://www.bdfutbol.com/">BDFutbol</a>.</p>
 </details>
 <footer class="row"><span>Sergio Berdiales · Fútbol y datos</span><a href="#top">Subir ↑</a></footer>
@@ -437,6 +441,10 @@ function redraw(){
 function render(resetPeriod=true){
  syncURL();
  const s=state;
+ const link=new URL('minuto.html',location.href);
+ if(s.team)link.searchParams.set('team',s.team);
+ if(s.hosts.length<names.length)link.searchParams.set('hosts',s.hosts.join(','));
+ $('#timeLink').href=link.href;
  for(const id of ['team','view'])for(const b of $$('#'+id+' button'))b.setAttribute('aria-pressed',+b.dataset.v===s[id]);
  for(const id of ['start','end','group'])$('#'+id).value=s[id];
  const all=s.hosts.length===names.length,one=s.hosts.length===1;
