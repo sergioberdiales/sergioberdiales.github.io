@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Real Madrid y Barça a domicilio · Primera División</title>
-<meta name="description" content="Explora las victorias, empates y derrotas del Real Madrid y el FC Barcelona a domicilio en Liga, entre 1980/81 y 2025/26. Filtra por rival y compara periodos.">
+<meta name="description" content="Explora los resultados del equipo local cuando recibe al Real Madrid o al FC Barcelona en Liga, entre 1980/81 y 2025/26. Filtra por rival y compara periodos.">
 <meta name="theme-color" content="#102940">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23102940'/%3E%3Cpath d='M4 23L13 12 20 17 28 7' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <style>
@@ -199,7 +199,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
  */
-:root{--ink:#102940;--sub:#4c6071;--blue:#006aab;--gray:#c1c7cd;--red:#c23c36;--rule:#d8e1e8;--light:#f2f6f9;--a:#237db3;--b:#db594d}
+:root{--ink:#102940;--sub:#4c6071;--blue:#006aab;--win:#00675e;--gray:#c1c7cd;--red:#b53935;--rule:#d8e1e8;--light:#f2f6f9;--a:#007368;--b:#db594d}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font:16px/1.45 DM,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:white}
 button,input,select{font:inherit;color:inherit;min-width:0}button,select,summary{cursor:pointer}
@@ -226,13 +226,13 @@ h1,h2,p,h3{margin:0}h1{font:400 clamp(36px,5.1vw,64px)/1.16 Anton,Impact,sans-se
 select,.pick,input[type=search]{width:100%;padding:0 10px}.pair{gap:5px}.pair select{flex:1;padding:0 3px 0 7px}.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pick svg{flex:none}
 .heading{margin:28px 0 13px;gap:12px}.heading h2{font-size:22px;letter-spacing:-.03em}.heading small{font-weight:500;font-size:15px;color:var(--sub);white-space:nowrap}
 #view svg{width:18px;height:16px}.legend{gap:26px;font-size:14px;font-weight:700;flex-wrap:wrap}
-.legend span{gap:8px}.legend i{width:27px;border-top:4px solid var(--blue);border-radius:3px}.legend .draw{border-top:4px dashed var(--gray)}.legend .loss{border-color:var(--red)}
+.legend span{gap:8px}.legend i{width:27px;border-top:4px solid var(--win);border-radius:3px}.legend .draw{border-top:4px dashed var(--gray)}.legend .loss{border-color:var(--red);border-top-style:dashed}
 .areas .legend i{border:0;height:12px;width:22px;background:var(--a);border-radius:2px}.areas .legend .draw{background:var(--gray)}.areas .legend .loss{background:var(--b)}
 .legend small{font-size:13px;font-weight:450;color:var(--sub)}.plot{position:relative;touch-action:pan-y;cursor:crosshair;margin-top:8px;min-width:0}.plot svg{display:block;width:100%;overflow:visible}.plot svg text{font-family:DM,system-ui,sans-serif}
 .readout{gap:14px;background:var(--light);padding:13px 20px;border-radius:9px;font-size:15px;margin-top:5px}
 .readout .pair{gap:9px}.step{height:36px;width:33px;border:1px solid var(--rule);border-radius:6px;background:white;font-size:22px;line-height:1}.when{text-align:center;min-width:100px}.when strong{display:block}
 .readout small{display:block;font-size:13px;color:var(--sub)}.metric{min-width:19%;padding-left:22px;border-left:1px solid #ccd8e1}
-.metric b{font-size:21px;letter-spacing:-.02em;color:var(--blue)}.metric:nth-child(3) b{color:#536575}.metric:last-child b{color:var(--red)}
+.metric b{font-size:21px;letter-spacing:-.02em;color:var(--win)}.metric:nth-child(3) b{color:#536575}.metric:last-child b{color:var(--red)}
 #compare{font-size:18px;letter-spacing:-.012em;font-weight:700;margin:22px 0 5px}
 #note,#hostsNote,.muted{color:var(--sub);font-size:14px}#hostsNote:empty{display:none}#hostsNote{margin-top:10px;overflow-wrap:anywhere}
 #individual{display:grid;grid-template-columns:1fr 1fr;gap:5%;border-top:1px solid var(--rule);padding:22px 0 18px;margin-top:26px}
@@ -276,7 +276,7 @@ nav.pages a[aria-current]{color:#102940;border-color:#102940}nav.pages a:hover{b
 <main><nav class="pages" aria-label="Análisis"><a href="./" id="finalLink" aria-current="page">Resultados finales</a><a href="minuto.html" id="timeLink">Minuto a minuto</a></nav>
 <div class="intro"><div class="eyebrow">Primera División <span> / </span> <span id="span"></span></div>
 <h1 id="title">Real Madrid y Barça a domicilio</h1>
-<p>Victorias, empates y derrotas del visitante en Liga, sin los clásicos.</p></div>
+<p>¿Qué resultados consiguen los equipos locales cuando reciben a los grandes? Liga, sin clásicos.</p></div>
 <section class="filters" aria-label="Filtros">
 <div><span class="label" id="vLabel">Visitante</span><div class="seg" id="team" role="group" aria-labelledby="vLabel"><button data-v="0">Ambos</button><button data-v="1">Real Madrid</button><button data-v="2">Barça</button></div></div>
 <div><span class="label">Equipos locales</span><button class="pick" id="open" aria-haspopup="dialog"><span></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></div>
@@ -284,27 +284,27 @@ nav.pages a[aria-current]{color:#102940;border-color:#102940}nav.pages a:hover{b
 <div><span class="label">Desde / hasta</span><div class="pair"><select id="start" aria-label="Primera temporada"></select>–<select id="end" aria-label="Última temporada"></select></div></div>
 </section>
 <p id="hostsNote"></p>
-<div class="heading"><h2>Resultados <small id="count"></small></h2>
+<div class="heading"><h2>Resultados del local <small id="count"></small></h2>
 <div class="seg" role="group" aria-label="Tipo de gráfico" id="view">
 <button data-v="0"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1 14L7 6 12 10 19 2" stroke="currentColor" fill="none" stroke-width="2"/></svg>Líneas</button>
 <button data-v="1"><svg viewBox="0 0 20 16" aria-hidden="true" fill="currentColor"><path d="M1 9L7 1 13 6 19 3V7L13 10 7 6 1 13Z"/><path d="M1 15L7 8 13 12 19 9V15Z"/></svg>Áreas</button></div></div>
-<div class="legend"><span><i></i>Victorias</span><span><i class="draw"></i>Empates</span><span><i class="loss"></i>Derrotas <small>(gana el local)</small></span></div>
-<div id="mainPlot" class="plot" role="slider" aria-label="Consultar periodo del gráfico principal" tabindex="0"></div>
+<div class="legend"><span><i></i>Victorias</span><span><i class="draw"></i>Empates</span><span><i class="loss"></i>Derrotas</span></div>
+<div id="mainPlot" class="plot" role="slider" aria-label="Resultados del local por periodo" tabindex="0"></div>
 <div class="readout" id="readout">
 <div class="pair"><button class="step" id="prev" aria-label="Periodo anterior">‹</button><div class="when"><strong id="period"></strong><small id="games"></small></div><button class="step" id="next" aria-label="Periodo siguiente">›</button></div>
 <div class="metric"><b></b><small></small></div><div class="metric"><b></b><small></small></div><div class="metric"><b></b><small></small></div>
 </div>
 <p id="compare"></p><p id="note"></p>
 <section id="individual" aria-label="Desglose por visitante">
-<article><h3>Real Madrid <small id="mcount"></small></h3><div class="plot" id="mPlot"></div></article>
-<article><h3>FC Barcelona <small id="bcount"></small></h3><div class="plot" id="bPlot"></div></article>
+<article><h3>Ante el Real Madrid <small id="mcount"></small></h3><div class="plot" id="mPlot"></div></article>
+<article><h3>Ante el FC Barcelona <small id="bcount"></small></h3><div class="plot" id="bPlot"></div></article>
 </section>
-<details id="data"><summary>Datos por periodo</summary>
+<details id="data"><summary>Resultados del local por periodo</summary>
 <div class="row"><span class="muted">PJ = partidos jugados</span><button id="csv" class="download">Descargar CSV ↓</button></div>
 <div class="scroll"><table><thead><tr><th>Periodo</th><th>PJ</th><th>Victorias</th><th>Empates</th><th>Derrotas</th></tr></thead><tbody id="rows"></tbody></table></div></details>
 <details><summary>Cómo se calculan los resultados</summary>
 <p>Se incluyen las 46 temporadas completas de Primera División masculina de 1980/81 a 2025/26. Son 1.644 visitas a 51 clubes, con las dos fases de 1986/87. Se excluyen los enfrentamientos entre Real Madrid y Barcelona, las promociones y la Copa.</p>
-<p>Las victorias y derrotas se leen desde el punto de vista del visitante. El rojo indica que ganó el local. Las áreas gris y roja suman el porcentaje de partidos en los que el local puntuó.</p>
+<p>Todos los resultados se leen desde el punto de vista del equipo local. El verde indica victoria, el gris empate y el rojo derrota. Las áreas verde y gris suman el porcentaje de partidos en los que puntuó el local.</p>
 <p>Los bloques empiezan en la primera temporada elegida y no se solapan. El último incluye solo las temporadas disponibles. En el eje horizontal, 1980–85 abarca de 1980/81 a 1984/85. Cada porcentaje se calcula sobre los partidos jugados en el bloque. El redondeo puede hacer que la suma difiera de 100 %. Los huecos indican periodos sin partidos.</p>
 <p>Los resultados finales miden con qué frecuencia ganó cada equipo. En <a href="minuto.html">Minuto a minuto</a> puedes comparar cómo evolucionó el marcador frente a otros visitantes.</p>
 <p>Fuentes de los marcadores y calendarios · <a href="https://github.com/jalapic/engsoccerdata/blob/master/data-raw/spain.csv">engsoccerdata</a>, <a href="https://www.football-data.co.uk/spainm.php">Football-Data</a> y <a href="https://www.bdfutbol.com/">BDFutbol</a>.</p>
@@ -320,7 +320,7 @@ nav.pages a[aria-current]{color:#102940;border-color:#102940}nav.pages a:hover{b
 <noscript>Activa JavaScript para consultar los resultados interactivos.</noscript>
 <script>
 'use strict';
-// Para cada local hay dos series anuales. Cada carácter codifica V + 3E + 9D.
+// Para cada local hay dos series anuales. El código original representa los resultados del visitante (V + 3E + 9D). Al agregar se invierten V y D para mostrar el resultado del local.
 const raw={"AD Almería":["1000000000000000000000000000000000000000000000","1000000000000000000000000000000000000000000000"],"Alavés":["0000000000000000003113100100000000001191110111","0000000000000000001919300300000000001111310119"],"Albacete":["0000000000011133000000011000000000000000000000","0000000000031331000000011000000000000000000000"],"Almería":["0000000000000000000000000009313001100000001100","0000000000000000000000000003131001100000009100"],"Athletic Club":["3119311333913931931399399111191113911331111191","9391993991119313991191113913131339111139131311"],"Atlético de Madrid":["9139113133193311139300111131111113931313391939","9131191119931999193100933919991113111331991111"],"Betis":["3339931910100033399109333119100191031119113393","3933131110100031111909939139300311013111111131"],"Castellón":["0100000003100000000000000000000000000000000000","0100000009100000000000000000000000000000000000"],"Cádiz":["0901013111913000000000000100000000000000131100","0903011131911000000000000100000000000000931100"],"CD Málaga":["0099300031000000000000000000000000000000000000","0011100031000000000000000000000000000000000000"],"CD Numancia":["0000000000000000000390001000100000000000000000","0000000000000000000330003000900000000000000000"],"Celta de Vigo":["0010010393003913999991110110000019111311111111","0010010911009119193139990110000031199393139131"],"CF Extremadura":["0000000000000000301000000000000000000000000000","0000000000000000101000000000000000000000000000"],"Córdoba":["0000000000000000000000000000000000100000000000","0000000000000000000000000000000000100000000000"],"CP Mérida":["0000000000000003030000000000000000000000000000","0000000000000003010000000000000000000000000000"],"Deportivo":["0000000000019939339939399999913010111100000000","0000000000019993199999911339311010119100000000"],"Eibar":["0000000000000000000000000000000000111191100000","0000000000000000000000000000000000111131100000"],"Elche":["0000100010000000000000000000000001100000311003","0000300010000000000000000000000003100000111001"],"Espanyol":["9931914110911019193119319919111131111911091091","9119396930111033931339111193131311131313031011"],"Getafe":["0000000000000000000000009391911191110131391111","0000000000000000000000001139111911310111933331"],"Gimnàstic":["0000000000000000000000000010000000000000000000","0000000000000000000000000010000000000000000000"],"Girona":["0000000000000000000000000000000000000910009113","0000000000000000000000000000000000000110001919"],"Granada":["0000000000000000000000000000000191111001110100","0000000000000000000000000000000119111009130300"],"Hércules":["1100310000000000100000000000001000000000000000","1300910000000000900000000000001000000000000000"],"Huesca":["0000000000000000000000000000000000000010100000","0000000000000000000000000000000000000030100000"],"Las Palmas":["9910091100000000000019000000000000013100000130","1990093100000000000013000000000000011300000110"],"Leganés":["0000000000000000000000000000000000001133000010","0000000000000000000000000000000000001191000010"],"Levante":["0000000000000000000000001011003911110319130001","0000000000000000000000003031003113110919310001"],"Logroñés":["0000000111991110100000000000000000000000000000","0000000111131310100000000000000000000000000000"],"Mallorca":["000100a103330000039193111913113110000009019139","0001004909310000019993111111911110000001011311"],"Málaga CF":["0000000000000000000333111100131191131100000000","0000000000000000000133391300111111319100000000"],"Murcia":["3001101310000000000000090003000000000000000000","1003309390000000000000010001000000000000000000"],"Osasuna":["1993919931333100000019931111939133001001311139","9999111331331100000093311933131913001003131191"],"Racing de Santander":["0910333000000199311330931191111300000000000000","0110333000000393313190391313111100000000000000"],"Rayo Vallecano":["0000000001009101900111100000000111110090019333","0000000001003103100339900000000111110010099313"],"Real Burgos":["0000000000911000000000000000000000000000000000","0000000000131000000000000000000000000000000000"],"Real Oviedo":["0000000011391191139330000000000000000000000001","0000000019919131199910000000000000000000000001"],"Real Sociedad":["9931191339331933199319991310001131911191319111","9391313913393933931311933110009399993113111199"],"Recreativo Huelva":["0000000000000000000000300011100000000000000000","0000000000000000000000100013100000000000000000"],"Sabadell":["0000001100000000000000000000000000000000000000","0000003100000000000000000000000000000000000000"],"Salamanca":["1031000000000001013000000000000000000000000000","9031000000000001091000000000000000000000000000"],"SD Compostela":["0000000000000033110000000000000000000000000000","0000000000000019130000000000000000000000000000"],"Sevilla":["9339931331999111100301193999191199199991111311","3939333333193399100901311993113111391313131119"],"Sporting de Gijón":["9131314133113993110000000000131100031000000000","933333c911993991310000000000113100011000000000"],"Tenerife":["0000000001199319391001000000010000000000000000","0000000001193193931001000000010000000000000000"],"UE Lleida":["0000000000000900000000000000000000000000000000","0000000000000100000000000000000000000000000000"],"Valencia":["9993910333991119319319193311911111939193919311","3991110339391119311919111991331331131339111319"],"Valladolid":["1331393113190311331139310003910013000011101010","3119133339110111911131910003110019000011109010"],"Villarreal":["0000000000000000001011133391911303191333339311","0000000000000000001031999199111301133131111111"],"Xerez CD":["0000000000000000000000000000010000000000000000","0000000000000000000000000000010000000000000000"],"Zaragoza":["3319134111131991131119031333011130000000000000","133111i339111991119393091191011110000000000000"]};
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const names=Object.keys(raw), ids=names.map((_,i)=>i);
@@ -356,7 +356,7 @@ function buckets(s,team){
    const pair=raw[names[i]];
    for(const v of (team?[team-1]:[0,1]))for(let y=a;y<=b;y++){
     const code=parseInt(pair[v][y-1980],27);
-    c[0]+=code%3;c[1]+=Math.floor(code/3)%3;c[2]+=Math.floor(code/9)
+    c[2]+=code%3;c[1]+=Math.floor(code/3)%3;c[0]+=Math.floor(code/9)
    }
   }
   const n=c[0]+c[1]+c[2];
@@ -365,7 +365,7 @@ function buckets(s,team){
  return result
 }
 function total(arr){return arr.reduce((n,r)=>n+r.n,0)}
-const colors=['#006aab','#c1c7cd','#c23c36'],fills=['#237db3','#c1c7cd','#db594d'];
+const colors=['#00675e','#c1c7cd','#b53935'],fills=['#007368','#c1c7cd','#db594d'];
 function draw(el,arr,small){
  const W=Math.round(el.clientWidth),H=small?186:W<580?260:340;
  const L=small?41:46,R=W-9,T=14,B=H-35,step=(R-L)/arr.length;
@@ -402,7 +402,7 @@ function draw(el,arr,small){
   }else{
    for(const j of [1,0,2]){
     const pts=span.map((r,i)=>[X(start+i),Y(r.pct[j])]);
-    lines+='<path d="'+path(pts)+'" stroke="'+colors[j]+'" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="'+(small?2:W<500?2.45:3.3)+'" '+(j===1?'stroke-dasharray="6 5"':'')+'/>';
+    lines+='<path d="'+path(pts)+'" stroke="'+colors[j]+'" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="'+(small?2:W<500?2.45:3.3)+'" '+(j===1?'stroke-dasharray="6 5"':j===2?'stroke-dasharray="13 5"':'')+'/>';
     if(span.length===1||step>28)for(const [x,y] of pts)lines+='<circle cx="'+x+'" cy="'+y+'" r="'+(small?2.5:3.8)+'" fill="'+colors[j]+'"/>'
    }
   }
@@ -417,7 +417,7 @@ function inspect(i){
  $('#period').textContent=r.label;$('#games').textContent=r.n?games(r.n):'Sin partidos';
  $('#next').disabled=selected===series[0].length-1;$('#prev').disabled=selected===0;
  box.setAttribute('aria-valuemin',1);box.setAttribute('aria-valuemax',series[0].length);box.setAttribute('aria-valuenow',selected+1);
- box.setAttribute('aria-valuetext',r.label+', '+games(r.n)+', '+r.c[0]+' victorias, '+r.c[1]+' empates, '+r.c[2]+' derrotas');
+ box.setAttribute('aria-valuetext',r.label+', '+games(r.n)+', equipo local, '+r.c[0]+' victorias, '+r.c[1]+' empates, '+r.c[2]+' derrotas');
  $$('.metric').forEach((el,j)=>{
   el.firstElementChild.textContent=r.n?percent(r.pct[j]):'—';
   el.lastElementChild.textContent=(r.n?r.c[j]+' ':'')+(r.n&&r.c[j]===1?['victoria','empate','derrota']:['victorias','empates','derrotas'])[j]
@@ -460,15 +460,15 @@ function render(resetPeriod=true){
  if(resetPeriod)selected=last?arr.indexOf(last):arr.length-1;
  $('#count').textContent=games(total(arr));
  $('#mcount').textContent=games(total(series[1]));$('#bcount').textContent=games(total(series[2]));
- const subject=['Madrid y Barça ganaron','el Real Madrid ganó','el Barça ganó'][s.team];
+ const subject='el local ganó';
  let summary='No se jugaron partidos con estos filtros. Prueba a ampliar el intervalo o cambiar los locales.';
  if(first){
   const sentence=r=>r.a===r.b?'En '+r.label:'De '+season(r.a)+' a '+season(r.b);
-  summary=sentence(first)+', '+subject+' el '+percent(first.pct[0])+' de sus visitas.';
+  summary=sentence(first)+', '+subject+' el '+percent(first.pct[0])+' de los partidos.';
   if(first!==last)summary+=' '+sentence(last)+', el '+percent(last.pct[0])+'.'
  }
  $('#compare').textContent=summary;
- const note=[s.view?'La suma del rojo y el gris indica en qué porcentaje de partidos puntuó el local.':'La línea roja indica las victorias del equipo local.'];
+ const note=[s.view?'La suma del verde y el gris indica en qué porcentaje de partidos puntuó el local.':'La línea verde indica las victorias del local y la roja, sus derrotas.'];
  if(s.group!==1&&s.group!==46&&arr.length>1){
   note.push('Bloques de '+s.group+' temporadas desde '+season(s.start)+'.');
   const end=arr.at(-1),length=end.b-end.a+1;
@@ -524,7 +524,7 @@ $('#share').onclick=async()=>{
 };
 $('#csv').onclick=()=>{
  const local=state.hosts.map(i=>names[i]).join(', ');
- const lines=[['Visitante','Locales','Desde','Hasta','Partidos','Victorias','Empates','Derrotas','% victorias','% empates','% derrotas']];
+ const lines=[['Visitante','Locales','Desde','Hasta','Partidos','Victorias del local','Empates','Derrotas del local','% victorias del local','% empates','% derrotas del local']];
  for(const i of (state.team?[0]:[0,1,2]))for(const r of series[i])lines.push([visitors[state.team||i],local,season(r.a),season(r.b),r.n,...r.c,...r.pct.map(v=>v==null?'':v.toFixed(4).replace('.',','))]);
  const csv=lines.map(r=>r.join(';')).join('\r\n'),a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='visitas-'+state.start+'-'+(state.end+1)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
