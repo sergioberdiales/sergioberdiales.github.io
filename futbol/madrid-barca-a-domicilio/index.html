@@ -345,6 +345,7 @@ let state=load(),draft,selected,series=[],plots=[],timer;
 function syncURL(){
  const q=new URLSearchParams(),d=defaults();
  for(const k of Object.keys(state))if(String(state[k])!==String(d[k]))q.set(k,state[k]);
+ for(const key of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','campaign','ref','src','source'])for(const value of new URLSearchParams(location.search).getAll(key))q.append(key,value);
  const url=location.pathname+(q.size?'?'+q:'');
  if(location.protocol!=='file:'&&url!==location.pathname+location.search)history.replaceState(null,'',url)
 }

@@ -476,6 +476,7 @@ function syncURL(){
  if($('state').value!=='0')q.set('estado',$('state').value);
  if(mode)q.set('grupo','B');
  if($('pick').value!=='-1')q.set('periodo',$('pick').value);
+ for(const key of ['utm_source','utm_medium','utm_campaign','utm_term','utm_content','utm_id','campaign','ref','src','source'])for(const value of new URLSearchParams(location.search).getAll(key))q.append(key,value);
  if(location.protocol!=='file:'){
  const url=location.pathname+(q.size?'?'+q:'');
  if(url!==location.pathname+location.search)try{history.replaceState(null,'',url)}catch(e){}
